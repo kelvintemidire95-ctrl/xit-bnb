@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="theme-color" content="#0b0e11"/>
+<title>XIT BNB — Complete tasks. Earn BNB.</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0b0e11; --bg2:#0e1216; --panel:#12171c; --panel2:#161d23; --panel3:#1b232b;
+  --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
+  --txt:#eef2f5; --mut:#8a95a1; --mut2:#5c6672;
+  --grn:#00e47c; --grn2:#00c76b; --grn-soft:rgba(0,228,124,.12); --grn-glow:rgba(0,228,124,.35);
+  --red:#ff5f5f; --red-soft:rgba(255,95,95,.12); --amber:#ffb02e; --amber-soft:rgba(255,176,46,.12);
+  --r:18px; --nav-h:66px; --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%;-webkit-text-size-adjust:100%}
+body{min-height:100dvh;background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.45;overflow-x:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+img{display:block;max-width:100%}
+a{color:var(--grn);text-decoration:none}
+::-webkit-scrollbar{width:0;height:0}
+.i{width:20px;height:20px;stroke-width:2;flex:none}
+.i.sm{width:16px;height:16px}.i.lg{width:24px;height:24px}
+.hidden{display:none!important}
+[hidden]{display:none!important}
+
+/* ---- boot / gate ---- */
+#boot{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:200}
+.boot-inner{text-align:center;padding:24px}
+.boot-gem{width:84px;height:84px;margin:0 auto 18px;border-radius:26px;background:linear-gradient(145deg,#00e47c,#009960);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:42px;color:#04140c;box-shadow:0 14px 44px var(--grn-glow);overflow:hidden}
+.boot-gem img{width:100%;height:100%;object-fit:cover;border-radius:26px}
+.boot-name{font-size:24px;font-weight:900;letter-spacing:3px}
+.boot-tag{color:var(--mut);font-size:13px;margin:6px 0 22px}
+.spinner{width:26px;height:26px;margin:0 auto;border-radius:50%;border:2.5px solid var(--line2);border-top-color:var(--grn);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#gate{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;gap:10px}
+.gate-logo{width:78px;height:78px;border-radius:24px;background:linear-gradient(145deg,#00e47c,#009960);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:38px;color:#04140c;box-shadow:0 12px 40px var(--grn-glow);margin-bottom:10px;overflow:hidden}
+.gate-logo img{width:100%;height:100%;object-fit:cover}
+.gate-brand{font-size:22px;font-weight:900;letter-spacing:2.5px}
+.gate-sub{color:var(--mut);font-size:13.5px;max-width:290px}
+.gate-actions{width:100%;max-width:300px;display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.gate-note{font-size:12px;color:var(--mut2);max-width:280px}
+
+/* ---- layout ---- */
+#topbar{position:fixed;top:0;left:0;right:0;z-index:60;padding:calc(var(--sat) + 10px) 16px 10px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(rgba(11,14,17,.92),rgba(11,14,17,.75));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(145deg,#00e47c,#009960);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;color:#04140c;box-shadow:0 6px 20px var(--grn-glow);overflow:hidden}
+.brand-logo img{width:100%;height:100%;object-fit:cover}
+.brand-name{font-weight:900;letter-spacing:1.6px;font-size:15px}
+.brand-sub{font-size:10px;color:var(--mut);letter-spacing:.4px;margin-top:-2px}
+.iconbtn{position:relative;width:40px;height:40px;border-radius:13px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.iconbtn:active{transform:scale(.94)}
+.badge-dot{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
+#main{padding-top:calc(var(--sat) + 62px);padding-bottom:calc(var(--nav-h) + var(--sab) + 26px);min-height:100dvh}
+#page-wrap{max-width:560px;margin:0 auto;width:100%}
+.page{animation:fadeUp .32s cubic-bezier(.2,.8,.3,1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.pad{padding:14px 16px 0}
+.sec-title{display:flex;align-items:center;justify-content:space-between;margin:22px 16px 10px}
+.sec-title h3{font-size:15.5px;font-weight:800;letter-spacing:.3px}
+.sec-title span{font-size:12px;color:var(--mut)}
+.linkbtn{font-size:12.5px;color:var(--grn);font-weight:700;display:flex;align-items:center;gap:3px}
+
+/* ---- bottom nav ---- */
+#bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:70;height:calc(var(--nav-h) + var(--sab));padding:6px 8px calc(var(--sab) + 6px);display:flex;background:rgba(13,17,20,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line)}
+.navit{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mut);font-size:10.5px;font-weight:700;border-radius:14px;position:relative}
+.navit .i{width:21px;height:21px}
+.navit.on{color:var(--grn)}
+.navit.on::before{content:'';position:absolute;top:-7px;width:26px;height:3px;border-radius:2px;background:var(--grn);box-shadow:0 0 12px var(--grn-glow)}
+.navit:active{transform:scale(.94)}
+.nav-badge{position:absolute;top:4px;right:calc(50% - 20px);min-width:15px;height:15px;padding:0 4px;border-radius:8px;background:var(--red);color:#fff;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center}
+
+/* ---- generic cards/buttons ---- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card+.card{margin-top:12px}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1;min-width:0}
+.mut{color:var(--mut)}.small{font-size:12.5px}.tiny{font-size:11px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 16px;border-radius:15px;font-weight:800;font-size:14.5px;transition:transform .12s}
+.btn:active{transform:scale(.975)}
+.btn-grn{background:linear-gradient(135deg,#00e47c,#00b768);color:#03130b;box-shadow:0 8px 26px rgba(0,228,124,.28)}
+.btn-grn:disabled{opacity:.45;box-shadow:none}
+.btn-ghost{background:var(--panel2);border:1px solid var(--line2);color:var(--txt)}
+.btn-red{background:var(--red-soft);color:var(--red);border:1px solid rgba(255,95,95,.25)}
+.btn-amber{background:var(--amber-soft);color:var(--amber);border:1px solid rgba(255,176,46,.25)}
+.btn.sm{padding:10px 14px;font-size:13px;width:auto;border-radius:12px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:800;background:var(--panel2);border:1px solid var(--line);color:var(--mut)}
+.chip.grn{background:var(--grn-soft);color:var(--grn);border-color:rgba(0,228,124,.25)}
+.chip.red{background:var(--red-soft);color:var(--red);border-color:rgba(255,95,95,.25)}
+.chip.amber{background:var(--amber-soft);color:var(--amber);border-color:rgba(255,176,46,.25)}
+.input,textarea.input,select.input{width:100%;background:var(--bg2);border:1px solid var(--line2);border-radius:14px;padding:13px 14px;font-size:14.5px;outline:none}
+.input:focus{border-color:var(--grn);box-shadow:0 0 0 3px rgba(0,228,124,.12)}
+textarea.input{resize:vertical;min-height:80px}
+label.lbl{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:14px 0 7px;letter-spacing:.4px;text-transform:uppercase}
+.empty{padding:34px 20px;text-align:center;color:var(--mut)}
+.empty .eicon{width:58px;height:58px;margin:0 auto 12px;border-radius:19px;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--mut2)}
+.empty h4{color:var(--txt);font-size:15px;margin-bottom:4px}
+.empty p{font-size:12.5px}
+.sk{border-radius:var(--r);background:linear-gradient(100deg,var(--panel) 40%,var(--panel2) 50%,var(--panel) 60%);background-size:200% 100%;animation:shimmer 1.3s infinite linear}
+@keyframes shimmer{to{background-position:-200% 0}}
+
+/* ---- home ---- */
+.hero{position:relative;margin:14px 16px 0;padding:22px 20px;border-radius:24px;overflow:hidden;background:radial-gradient(130% 170% at 85% -30%,rgba(0,228,124,.22),transparent 55%),radial-gradient(120% 160% at -10% 120%,rgba(0,228,124,.1),transparent 50%),linear-gradient(160deg,#131a16,#0e1411 60%,#0d1210);border:1px solid rgba(0,228,124,.18)}
+.hero .hello{font-size:13px;color:var(--mut)}
+.hero .bal{font-size:42px;font-weight:900;letter-spacing:-1px;margin-top:6px;display:flex;align-items:baseline;gap:8px}
+.hero .bal span{font-size:19px;color:var(--grn);font-weight:800}
+.hero .earned{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:12.5px;color:var(--mut)}
+.hero .earned b{color:var(--grn)}
+.hero .flame{position:absolute;top:18px;right:18px;display:flex;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid rgba(255,176,46,.3);color:var(--amber);font-size:12px;font-weight:800}
+.greet{padding:16px 16px 0}
+.greet h2{font-size:21px;font-weight:900;letter-spacing:-.3px}
+.greet p{color:var(--mut);font-size:13px;margin-top:2px}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 14px}
+.stat .ic{width:32px;height:32px;border-radius:10px;background:var(--grn-soft);color:var(--grn);display:flex;align-items:center;justify-content:center;margin-bottom:9px}
+.stat .v{font-size:19px;font-weight:900}
+.stat .l{font-size:11px;color:var(--mut);margin-top:1px}
+.qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px 16px 0}
+.qa{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:10.5px;font-weight:700;color:var(--mut)}
+.qa .qic{width:52px;height:52px;border-radius:18px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--grn);position:relative}
+.qa:active .qic{transform:scale(.93)}
+.qa .qic .dot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:var(--grn);border:2.5px solid var(--bg)}
+.ann{border-left:3px solid var(--grn)}
+.ann h4{font-size:14.5px;display:flex;gap:8px;align-items:center}
+.ann p{color:var(--mut);font-size:13px;margin-top:4px;white-space:pre-wrap}
+.act{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.act:last-child{border-bottom:0}
+.act .aic{width:38px;height:38px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.act .amt{font-weight:900;font-size:14.5px}
+.pos{color:var(--grn)}.neg{color:var(--red)}
+
+/* ---- tasks ---- */
+.filters{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 4px;-webkit-overflow-scrolling:touch}
+.fbtn{flex:none;padding:9px 15px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--mut);font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:6px}
+.fbtn.on{background:var(--grn-soft);color:var(--grn);border-color:rgba(0,228,124,.35)}
+.task{margin:12px 16px 0;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px}
+.task .thead{display:flex;gap:12px;align-items:flex-start}
+.task .tic{width:44px;height:44px;border-radius:15px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--panel2);color:var(--mut);border:1px solid var(--line)}
+.task .tic.tg{background:var(--grn-soft);color:var(--grn);border-color:rgba(0,228,124,.22)}
+.task h4{font-size:15.5px;font-weight:800}
+.task .desc{color:var(--mut);font-size:12.5px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.reward{margin-left:auto;text-align:right;flex:none}
+.reward b{color:var(--grn);font-size:16px;font-weight:900;display:block}
+.reward span{font-size:10px;color:var(--mut);font-weight:700;letter-spacing:.5px}
+.tmeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.progress{height:6px;border-radius:3px;background:var(--panel2);margin-top:12px;overflow:hidden}
+.progress i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#00e47c,#00b768)}
+.tactions{display:flex;gap:9px;margin-top:14px}
+
+/* ---- wallet ---- */
+.wbal{margin:14px 16px 0;padding:20px;border-radius:22px;background:radial-gradient(120% 160% at 90% -20%,rgba(0,228,124,.18),transparent 55%),linear-gradient(160deg,#131a16,#0e1411);border:1px solid rgba(0,228,124,.16)}
+.wbal .v{font-size:36px;font-weight:900;letter-spacing:-.5px;display:flex;align-items:baseline;gap:7px}
+.wbal .v span{font-size:17px;color:var(--grn)}
+.winfo{font-size:12px;padding:9px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);color:var(--mut);display:flex;gap:8px;align-items:center;margin-top:10px}
+.winfo.grn{color:var(--grn);background:var(--grn-soft);border-color:rgba(0,228,124,.25)}
+.winfo.red{color:var(--red);background:var(--red-soft);border-color:rgba(255,95,95,.25)}
+.winfo.amber{color:var(--amber);background:var(--amber-soft);border-color:rgba(255,176,46,.25)}
+.addr{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line2);padding:11px 13px;border-radius:13px;margin-top:10px}
+.addr code{font-size:13px;word-break:break-all;flex:1;color:var(--grn)}
+.wdrow{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.wdrow:last-child{border-bottom:0}
+
+/* ---- receipts ---- */
+.receipt{background:linear-gradient(170deg,#12181c,#0e1317);border:1px solid var(--line2);border-radius:20px;padding:20px;position:relative;overflow:hidden}
+.receipt::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#00e47c,transparent)}
+.receipt .rhead{text-align:center;padding-bottom:14px;border-bottom:1px dashed var(--line2);margin-bottom:14px}
+.receipt .rlogo{width:48px;height:48px;border-radius:15px;margin:0 auto 9px;background:linear-gradient(145deg,#00e47c,#009960);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:23px;color:#04140c;overflow:hidden}
+.receipt .rlogo img{width:100%;height:100%;object-fit:cover}
+.receipt h3{font-size:16px;font-weight:900;letter-spacing:1.2px}
+.receipt .rsub{font-size:10.5px;color:var(--mut);letter-spacing:2px;margin-top:2px}
+.rrow{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:13px}
+.rrow span{color:var(--mut)}
+.rrow b{font-weight:700;text-align:right;word-break:break-all}
+.rtotal{border-top:1px dashed var(--line2);margin-top:8px;padding-top:12px}
+.rtotal b{color:var(--grn);font-size:17px;font-weight:900}
+
+/* ---- referrals ---- */
+.reflink{display:flex;gap:8px;align-items:center;background:var(--bg2);border:1px dashed rgba(0,228,124,.4);border-radius:14px;padding:12px 13px;margin-top:12px}
+.reflink code{font-size:12px;color:var(--grn);flex:1;word-break:break-all}
+
+/* ---- more / lists ---- */
+.mrow{display:flex;align-items:center;gap:13px;width:100%;padding:15px 16px;background:none;border-bottom:1px solid var(--line);text-align:left}
+.mrow:last-child{border-bottom:0}
+.mrow .mic{width:38px;height:38px;border-radius:13px;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--grn);flex:none}
+.mrow h4{font-size:14.5px;font-weight:700}
+.mrow p{font-size:11.5px;color:var(--mut)}
+.mgroup{margin:12px 16px 0;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.pcard{display:flex;align-items:center;gap:14px;justify-content:center;flex-direction:column;text-align:center;padding:22px 16px}
+.avatar{width:66px;height:66px;border-radius:22px;background:var(--grn-soft);color:var(--grn);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:26px;border:1px solid rgba(0,228,124,.3)}
+
+/* ---- chat ---- */
+.chat{display:flex;flex-direction:column;gap:10px;padding:14px 16px 90px}
+.bubble{max-width:80%;padding:11px 14px;border-radius:17px;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.bubble.me{align-self:flex-end;background:linear-gradient(135deg,#00e47c,#00b768);color:#03130b;border-bottom-right-radius:5px}
+.bubble.them{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:5px}
+.bubble .t{display:block;font-size:9.5px;opacity:.65;margin-top:4px}
+.composer{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + var(--sab));z-index:65;display:flex;gap:9px;padding:10px 14px;background:rgba(13,17,20,.94);backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+.composer .input{flex:1;border-radius:14px;padding:12px 14px}
+.sendbtn{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#00e47c,#00b768);color:#03130b;display:flex;align-items:center;justify-content:center;flex:none}
+.sendbtn:active{transform:scale(.93)}
+
+/* ---- modal / toast ---- */
+#modal-root{position:fixed;inset:0;z-index:120;display:none}
+#modal-root.open{display:block}
+.mback{position:absolute;inset:0;background:rgba(0,0,0,.66);backdrop-filter:blur(4px);animation:fadeIn .2s}
+.msheet{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--bg2);border:1px solid var(--line2);border-bottom:0;border-radius:24px 24px 0 0;max-height:88dvh;overflow-y:auto;padding:20px 18px calc(var(--sab) + 20px);animation:slideUp .3s cubic-bezier(.2,.8,.3,1)}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadeIn{from{opacity:0}}
+.mgrab{width:42px;height:4.5px;border-radius:3px;background:var(--line2);margin:0 auto 16px}
+.mtitle{font-size:17px;font-weight:900;margin-bottom:4px}
+.msub{color:var(--mut);font-size:13px;margin-bottom:16px}
+.mbtns{display:flex;gap:10px;margin-top:18px}
+.filepick{display:flex;align-items:center;gap:10px;border:1.5px dashed var(--line2);border-radius:14px;padding:13px;color:var(--mut);width:100%;font-size:13.5px;font-weight:600;justify-content:center}
+#toast-root{position:fixed;top:calc(var(--sat) + 12px);left:16px;right:16px;z-index:200;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{display:flex;align-items:center;gap:10px;background:#16201b;border:1px solid rgba(0,228,124,.4);border-radius:15px;padding:12px 14px;font-size:13.5px;font-weight:700;animation:slideUp .3s;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast.err{background:#221315;border-color:rgba(255,95,95,.4)}
+.toast .i{flex:none}
+.toast.grn .i{color:var(--grn)}.toast.err .i{color:var(--red)}
+
+/* ---- admin ---- */
+.agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 16px 0}
+.acell{display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px 8px;font-size:11px;font-weight:700;color:var(--mut);text-align:center;position:relative}
+.acell .i{color:var(--grn)}
+.acell:active{transform:scale(.95)}
+.acell .cbadge{position:absolute;top:7px;right:9px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--red);color:#fff;font-size:9.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.backrow{display:flex;align-items:center;gap:10px;padding:14px 16px 0}
+.backrow h2{font-size:18px;font-weight:900}
+.tgl{width:46px;height:27px;border-radius:999px;background:var(--panel3);border:1px solid var(--line2);position:relative;flex:none;transition:.2s}
+.tgl::after{content:'';position:absolute;top:2.5px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--mut);transition:.2s}
+.tgl.on{background:rgba(0,228,124,.3);border-color:rgba(0,228,124,.5)}
+.tgl.on::after{left:21px;background:var(--grn)}
+.proofview{width:100%;border-radius:14px;border:1px solid var(--line);margin-top:10px}
+@media (min-width:560px){#bottomnav{max-width:560px;left:50%;transform:translateX(-50%);border-radius:20px 20px 0 0}#topbar{max-width:560px;left:50%;transform:translateX(-50%)}}
+/* XIT BNB palette v2 (#0F1115 / #171A20 / #F5F5F5 / #A7ADB8 / #B8FF5A / #292D35) */
+:root{--bg:#0f1115;--bg2:#13161c;--panel:#171a20;--panel2:#1d2129;--panel3:#292d35;--txt:#f5f5f5;--mut:#a7adb8;--mut2:#6b7280;--grn:#b8ff5a;--grn2:#93e33f;--grn-soft:rgba(184,255,90,.12);--grn-glow:rgba(184,255,90,.30)}
+body{background:var(--bg)}
+#topbar{background:linear-gradient(rgba(15,17,21,.93),rgba(15,17,21,.78))}
+#bottomnav{background:rgba(15,17,21,.93)}
+.boot-gem,.gate-logo,.brand-logo,.rlogo{background:linear-gradient(145deg,#b8ff5a,#79c620)}
+.btn-grn{background:linear-gradient(135deg,#b8ff5a,#8fdc3b);box-shadow:0 8px 26px rgba(184,255,90,.25);color:#0c1206}
+.sendbtn{background:linear-gradient(135deg,#b8ff5a,#8fdc3b);color:#0c1206}
+.hero{background:radial-gradient(130% 170% at 85% -30%,rgba(184,255,90,.18),transparent 55%),radial-gradient(120% 160% at -10% 120%,rgba(184,255,90,.09),transparent 50%),linear-gradient(160deg,#181d13,#13170f 60%,#11140d);border-color:rgba(184,255,90,.2)}
+.wbal{background:radial-gradient(120% 160% at 90% -20%,rgba(184,255,90,.14),transparent 55%),linear-gradient(160deg,#181d13,#13170f);border-color:rgba(184,255,90,.18)}
+.progress i{background:linear-gradient(90deg,#b8ff5a,#8fdc3b)}
+.receipt::before{background:linear-gradient(90deg,#b8ff5a,transparent)}
+.bubble.me{background:linear-gradient(135deg,#b8ff5a,#8fdc3b);color:#0c1206}
+.chip.grn,.tgl.on,.reflink,.avatar,.toast.grn{border-color:rgba(184,255,90,.4)}
+.tgl.on{background:rgba(184,255,90,.25)}
+.task .tic.tg,.fbtn.on,.task .tic.tg{border-color:rgba(184,255,90,.3)}
+.winfo.grn{border-color:rgba(184,255,90,.25)}
+.input:focus{box-shadow:0 0 0 3px rgba(184,255,90,.12)}
+.toast{background:#1a2214;border-color:rgba(184,255,90,.4)}
+.composer{background:rgba(15,17,21,.94)}
+.actbtn{background:none;border:0;color:inherit;font:inherit;width:100%;cursor:pointer;text-align:left}
+.fjlist{width:100%;max-width:330px;display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.fjrow{display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 13px;text-align:left}
+.fjrow .fic{width:40px;height:40px;border-radius:13px;background:var(--grn-soft);color:var(--grn);display:flex;align-items:center;justify-content:center;flex:none}
+.fjrow b{font-size:13px;display:block;word-break:break-all}
+.fjrow .fstat{font-size:11px;font-weight:700;display:block;margin-top:2px}
+</style>
+</head>
+<body>
+<div id="boot"><div class="boot-inner"><div class="boot-gem">U</div><div class="boot-name">XIT BNB</div><div class="boot-tag">Complete tasks. Earn BNB.</div><div class="spinner"></div></div></div>
+<div id="gate" hidden></div>
+<header id="topbar" hidden></header>
+<main id="main" hidden><div id="page-wrap"></div></main>
+<nav id="bottomnav" hidden></nav>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+<script>
+window.__CFG__ = /*__CFG__*/{};
+/*__APP_JS_1__*/
+(()=>{ "use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const tg=window.Telegram?window.Telegram.WebApp:null;
+const INIT=tg?(tg.initData||""):"";
+const CFG=Object.assign({name:"XIT BNB",tagline:"Complete tasks. Earn BNB.",supportUrl:"",promoteUrl:"",channelUrl:"",logoV:""},window.__CFG__||{});
+const NANO=1000000000000000000n;
+const S={user:null,admin:false,page:"",tasks:[],filter:"all",started:{},unread:0,badges:{},
+  wallet:null,walletData:null,timers:[],supConv:null,supIdFor:0};
+
+/* ---------- utils ---------- */
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const bnb=(n,d)=>{n=BigInt(n??0);const neg=n<0n;if(neg)n=-n;const w=n/NANO;let f=(n%NANO).toString().padStart(18,"0");f=d?f.slice(0,d):f;f=f.replace(/0+$/,"");return(neg?"-":"")+w.toString()+(f?"."+f:"")};
+const bnbI=n=>{n=BigInt(n??0);const w=n/NANO,f=n%NANO;return w.toString()+(f?".":"")};
+const fmtT=iso=>{if(!iso)return"—";const d=new Date(iso);return d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})};
+const fmtD=iso=>{if(!iso)return"—";return new Date(iso).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"})};
+const ic=(n,cls)=>`<i data-lucide="${n}" class="i ${cls||""}"></i>`;
+const icons=()=>{if(window.lucide)lucide.createIcons()};
+const logoImg=(cls)=>`<img src="/logo${CFG.logoV?"?v="+encodeURIComponent(CFG.logoV):""}" alt="" onerror="this.parentNode.textContent='U'"/>`;
+function toast(msg,okn=true){const t=document.createElement("div");t.className="toast "+(okn?"grn":"err");
+  t.innerHTML=ic(okn?"circle-check":"circle-alert","sm")+`<span>${esc(msg)}</span>`;$("#toast-root").appendChild(t);icons();
+  setTimeout(()=>{t.style.opacity="0";t.style.transition="opacity .3s";setTimeout(()=>t.remove(),320)},3200)}
+function openModal(html){const r=$("#modal-root");r.innerHTML=`<div class="mback" data-act="close-modal"></div><div class="msheet"><div class="mgrab"></div>${html}</div>`;r.classList.add("open");document.body.style.overflow="hidden";icons()}
+function closeModal(){$("#modal-root").classList.remove("open");$("#modal-root").innerHTML="";document.body.style.overflow=""}
+function openLink(url){if(!url)return;try{if(/^https?:\/\/t\.me\//.test(url)&&tg&&tg.openTelegramLink){tg.openTelegramLink(url);return}if(tg&&tg.openLink){tg.openLink(url);return}}catch(e){}window.open(url,"_blank")}
+function copyText(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg||"Copied")).catch(()=>{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(msg||"Copied")}catch(e){toast("Copy failed",false)}ta.remove()})}
+const empty=(icon,t,p)=>`<div class="empty"><div class="eicon">${ic(icon,"lg")}</div><h4>${esc(t)}</h4><p>${esc(p)}</p></div>`;
+const skel=(n,h)=>Array.from({length:n},()=>`<div class="sk" style="height:${h||86}px;margin:12px 16px 0"></div>`).join("");
+
+/* ---------- api ---------- */
+async function api(path,opts={}){
+  const headers={"X-Telegram-Init-Data":INIT};
+  if(!INIT)headers["X-Dev-User-Id"]=localStorage.utdev||"7544237615"; // ignored by server unless ULTRABNB_DEV=1
+  if(opts.json!==undefined){headers["Content-Type"]="application/json";opts.body=JSON.stringify(opts.json);delete opts.json}
+  let res;
+  try{res=await fetch(path,{...opts,headers:{...headers,...(opts.headers||{})}})}
+  catch(netErr){throw Object.assign(new Error("Network error — the server could not be reached. Check your connection and reopen the app."),{code:"network"})}
+  let data=null;try{data=await res.json()}catch(e){}
+  if(res.status===401){showGate("session");throw Object.assign(new Error("unauthorized"),{code:"unauthorized"})}
+  if(!res.ok||!data||data.ok===false){const m=(data&&data.message)||("Request failed ("+res.status+"). Please retry.");throw Object.assign(new Error(m),{code:data&&data.error,data})}
+  return data}
+
+/* ---------- gates ---------- */
+function hideBoot(){$("#boot").style.display="none"}
+function showGate(kind,data){
+  hideBoot();closeModal();
+  $("#topbar").hidden=true;$("#main").hidden=true;$("#bottomnav").hidden=true;
+  const g=$("#gate");g.hidden=false;
+  const brand=`<div class="gate-logo">${logoImg()}</div><div class="gate-brand">XIT BNB</div><div class="gate-sub">${esc(CFG.tagline)}</div>`;
+  if(kind==="telegram")g.innerHTML=`${brand}<div class="gate-actions"><button class="btn btn-grn" data-act="gate-tg">${ic("send")} OPEN IN TELEGRAM</button></div><div class="gate-note">This Mini App runs inside Telegram. Open it from the XIT BNB bot to continue.</div>`;
+  else if(kind==="session")g.innerHTML=`${brand}<div class="gate-sub">Your session expired or could not be verified.</div><div class="gate-actions"><button class="btn btn-ghost" data-act="gate-reopen">${ic("refresh-cw")} REOPEN / RETRY</button></div><div class="gate-note">Close and reopen the app from Telegram if this keeps happening.</div>`;
+  else if(kind==="banned")g.innerHTML=`${brand}<div class="eicon" style="margin:10px auto;color:var(--red)">${ic("ban","lg")}</div><div class="gate-brand" style="font-size:17px">ACCOUNT BANNED</div><div class="gate-sub">Your account has been banned. If you believe this is a mistake, contact support.</div><div class="gate-actions"><button class="btn btn-ghost" data-act="open" data-url="${esc(CFG.supportUrl)}">${ic("headphones")} CONTACT SUPPORT</button></div>`;
+  else if(kind==="forcejoin"){const chs=(data&&data.channels)||[];g.innerHTML=`${brand}
+    <div class="gate-sub" style="max-width:310px">Join all <b style="color:var(--txt)">${chs.length||3}</b> official channels to unlock the app. Membership is verified securely with Telegram.</div>
+    <div class="fjlist">${chs.map(c=>{const st=c.joined===true?["✓ Joined","pos"]:c.joined===false?["✕ Join required",""]:["Verification failed — retry","amber"];
+      return `<div class="fjrow"><div class="fic">${ic("send")}</div>
+      <div class="grow"><b>${esc(c.ref)}</b><span class="fstat ${st[1]}" ${st[1]==="amber"?"style=\"color:var(--amber)\"":st[1]===""?"style=\"color:var(--red)\"":""}>${st[0]}</span></div>
+      <button class="btn ${c.joined===true?"btn-ghost":"btn-grn"} sm" style="flex:none" data-act="open" data-url="${esc(c.url)}">${c.joined===true?"OPEN":"JOIN"}</button></div>`}).join("")}</div>
+    ${data&&data.verify_error?`<div class="winfo amber" style="max-width:330px">${ic("triangle-alert","sm")} ${esc(data.verify_error)}</div>`:""}
+    <div class="gate-actions" style="max-width:330px"><button class="btn btn-grn" data-act="gate-verify">${ic("shield-check")} VERIFY MEMBERSHIP</button></div>
+    <div class="gate-note">All channels are required. VERIFY checks every channel again with Telegram.</div>`}
+  icons()}
+
+/* ---------- auth / boot ---------- */
+async function boot(){
+  setTimeout(()=>{try{const b=$("#boot");if(b&&b.style.display!=="none"){hideBoot();showGate("session")}}catch(x){}},20000);
+  try{tg&&tg.ready();tg&&tg.expand();tg&&tg.setHeaderColor("#0f1115");tg&&tg.setBackgroundColor("#0f1115");tg&&tg.setBottomBarColor("#0f1115")}catch(e){}
+  let a;
+  try{a=await api("/api/auth",{method:"POST",json:{}})}
+  catch(e){hideBoot();if(e.code!=="unauthorized")showGate("session");return}
+  S.user=a.user;S.admin=!!a.is_admin;S.unread=a.unread_notifications||0;S.badges=a.admin_badges||{};
+  S.streak=a.streak;S.bonusActive=!!a.bonus_active;
+  hideBoot();
+  if(a.user.status==="banned"){showGate("banned");return}
+  const fj=a.force_join||{};
+  if(fj.required&&!fj.joined){showGate("forcejoin",fj);return}
+  startApp()}
+async function verifyJoin(){
+  try{await api("/api/force-join/verify",{method:"POST",json:{}});toast("All channels verified — welcome in");boot()}
+  catch(e){toast(e.message,false);
+    const fj=(e.data&&e.data.force_join)||null;
+    if(fj){showGate("forcejoin",fj);return}
+    const r=await api("/api/auth",{method:"POST",json:{}}).catch(()=>null);
+    if(r&&r.force_join)showGate("forcejoin",r.force_join)}}
+
+/* ---------- chrome ---------- */
+const NAVI=[["home","house","Home"],["tasks","list-checks","Tasks"],["wallet","wallet","Wallet"],["refs","users","Referrals"],["more","layout-grid","More"],["admin","crown","Admin"]];
+function startApp(){
+  hideBoot();closeModal();
+  const tb=$("#topbar");tb.hidden=false;
+  tb.innerHTML=`<div class="brand"><div class="brand-logo">${logoImg()}</div><div><div class="brand-name">XIT BNB</div><div class="brand-sub">${esc(CFG.tagline)}</div></div></div>
+    <button class="iconbtn" data-act="nav" data-p="notif">${ic("bell")}${S.unread?`<span class="badge-dot">${S.unread>9?"9+":S.unread}</span>`:""}</button>`;
+  const nav=$("#bottomnav");nav.hidden=false;
+  nav.innerHTML=NAVI.filter(n=>n[0]!=="admin"||S.admin).map(n=>`<button class="navit" data-act="nav" data-p="${n[0]}" id="nav-${n[0]}">${ic(n[1])}<span>${n[2]}</span>${n[0]==="admin"&&totalBadge()?`<span class="nav-badge">${totalBadge()}</span>`:""}</button>`).join("");
+  $("#main").hidden=false;
+  icons();navTo("home")}
+function totalBadge(){return(S.badges.submissions||0)+(S.badges.withdrawals||0)+(S.badges.support||0)}
+function refreshNav(){Object.values(NAVI).forEach?.(()=>{});NAVI.forEach(n=>{const b=$("#nav-"+n[0]);if(b)b.classList.toggle("on",S.page===n[0])})}
+function clearTimers(){S.timers.forEach(clearInterval);S.timers=[]}
+async function navTo(p,arg){
+  clearTimers();S.page=p;S.arg=arg;refreshNav();window.scrollTo(0,0);
+  const w=$("#page-wrap");const fn=PAGES[p]||PAGES.home;w.innerHTML=skel(3);icons();
+  try{w.innerHTML=await fn(arg);icons();const af=PAGES_AFTER[p];af&&af()}catch(e){if(e.code==="unauthorized")return;w.innerHTML=`<div class="pad"><div class="card" style="margin:14px 16px 0">${empty("triangle-alert","Something went wrong",e.message||"The page could not be loaded.")}</div><div style="padding:14px 16px 0"><button class="btn btn-ghost" data-act="reload-page">${ic("refresh-cw")} TRY AGAIN</button></div></div>`;icons()}}
+
+/* ---------- shared bits ---------- */
+const TMETA={telegram_channel:{l:"Telegram Channel",i:"send",tg:1},telegram_group:{l:"Telegram Group",i:"users",tg:1},whatsapp:{l:"WhatsApp",i:"message-circle"},website:{l:"Website",i:"globe"},social_media:{l:"Social Media",i:"at-sign"},custom_proof:{l:"Custom Proof",i:"camera"}};
+function taskCard(t){
+  const m=TMETA[t.type]||TMETA.custom_proof;const pct=t.max_completions?Math.min(100,Math.round(100*t.current_completions/t.max_completions)):0;
+  const sub=t.submission;let cta="";
+  if(t.completed)cta=`<button class="btn btn-ghost" disabled>${ic("badge-check")} COMPLETED</button>`;
+  else if(t.full)cta=`<button class="btn btn-ghost" disabled>${ic("circle-x")} SLOTS FULL</button>`;
+  else if(sub&&sub.status==="pending")cta=`<button class="btn btn-amber" disabled>${ic("hourglass")} PROOF IN REVIEW</button>`;
+  else if(sub&&sub.status==="rejected")cta=`<button class="btn btn-grn" data-act="proof-sheet" data-id="${t.id}">${ic("upload")} RE-SUBMIT PROOF</button>`;
+  else if(t.verification_method==="telegram"){
+    cta=S.started[t.id]?`<button class="btn btn-ghost" data-act="task-open" data-id="${t.id}">${ic("external-link")} OPEN AGAIN</button><button class="btn btn-grn" data-act="task-verify" data-id="${t.id}">${ic("shield-check")} VERIFY</button>`
+      :`<button class="btn btn-grn" data-act="task-start" data-id="${t.id}">${ic("play")} START TASK</button>`}
+  else cta=(t.url?`<button class="btn btn-ghost" data-act="task-open" data-id="${t.id}">${ic("external-link")} OPEN</button>`:"")+`<button class="btn btn-grn" data-act="proof-sheet" data-id="${t.id}">${ic("camera")} SUBMIT PROOF</button>`;
+  return `<div class="task">
+    <div class="thead" data-act="taskd-open" data-id="${t.id}" style="cursor:pointer"><div class="tic${m.tg?" tg":""}">${ic(m.i)}</div>
+      <div class="grow"><h4>${esc(t.title)}</h4>${t.description?`<div class="desc">${esc(t.description)}</div>`:""}</div>
+      <div class="reward"><b>+${bnb(t.reward_nano)}</b><span>BNB</span></div></div>
+    <div class="tmeta"><span class="chip">${ic(m.i,"sm")} ${m.l}</span>
+      ${t.max_completions?`<span class="chip">${ic("users","sm")} ${t.max_completions-t.current_completions} left</span>`:""}
+      ${t.expires_at?`<span class="chip amber">${ic("timer","sm")} Ends ${fmtT(t.expires_at)}</span>`:""}
+      ${sub&&sub.status==="rejected"?`<span class="chip red">${ic("circle-x","sm")} Rejected</span>`:""}</div>
+    ${sub&&sub.status==="rejected"&&sub.reason?`<div class="winfo red">${ic("circle-alert","sm")} ${esc(sub.reason)}</div>`:""}
+    ${t.max_completions?`<div class="progress"><i style="width:${pct}%"></i></div>`:""}
+    <div class="tactions">${cta}</div></div>`}
+
+const TXMETA={TASK_REWARD:{i:"circle-check",c:"grn"},REFERRAL_REWARD:{i:"users",c:"grn"},BONUS:{i:"gift",c:"grn"},MANUAL_CREDIT:{i:"circle-plus",c:"grn"},MANUAL_DEBIT:{i:"circle-minus",c:"red"},WITHDRAWAL_HOLD:{i:"hourglass",c:"amber"},WITHDRAWAL_PAID:{i:"send",c:"grn"},WITHDRAWAL_REJECTED:{i:"rotate-ccw",c:"amber"},MEMBERSHIP_REVERSAL:{i:"undo-2",c:"red"},OTHER:{i:"activity",c:"grn"}};
+const TXNAME={TASK_REWARD:"Task reward",REFERRAL_REWARD:"Referral reward",BONUS:"Daily bonus",MANUAL_CREDIT:"Manual credit",MANUAL_DEBIT:"Manual debit",WITHDRAWAL_HOLD:"Withdrawal hold",WITHDRAWAL_PAID:"Withdrawal paid",WITHDRAWAL_REJECTED:"Withdrawal refunded",MEMBERSHIP_REVERSAL:"Membership reversal",OTHER:"Transaction"};
+function txRow(x){const m=TXMETA[x.type]||TXMETA.OTHER;const pos=BigInt(x.amount_nano)>0n;
+  let desc="";try{const mt=x.meta?JSON.parse(x.meta):null;
+    desc=(mt&&(mt.title||mt.reason||mt.receipt||mt.code||(mt.referred!=null?("referral #"+mt.referred):"")))||""}catch(e){}
+  const bg=m.c==="grn"?"background:var(--grn-soft);color:var(--grn)":m.c==="red"?"background:var(--red-soft);color:var(--red)":"background:var(--amber-soft);color:var(--amber)";
+  return `<div class="act"><div class="aic" style="${bg}">${ic(m.i)}</div>
+    <div class="grow"><b style="font-size:13.5px">${TXNAME[x.type]||x.type}</b>${desc?`<div class="tiny mut">${esc(String(desc))}</div>`:""}<div class="tiny mut">${fmtT(x.created_at)} · confirmed ledger entry</div></div>
+    <div class="amt ${pos?"pos":neg0(x.amount_nano)}">${pos?"+":""}${bnb(x.amount_nano)}</div></div>`}
+const neg0=a=>BigInt(a)===0n?"mut":"neg";
+
+/* ---------- HOME ---------- */
+async function pHome(){
+  const d=await api("/api/dashboard");S.dash=d;const u=d.user;
+  const hr=new Date().getHours();const greet=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
+  const featured=d.featured||[],anns=d.announcements||[],acts=d.activity||[];
+  return `<div class="page">
+  <div class="greet"><h2>${greet}, ${esc(u.first_name||u.username||"there")}</h2><p>Ready to earn some BNB today?</p></div>
+  <div class="hero">
+    ${d.streak&&d.streak.current_streak>0?`<div class="flame">${ic("flame","sm")} ${d.streak.current_streak} day${d.streak.current_streak>1?"s":""}</div>`:""}
+    <div class="hello">TOTAL BALANCE</div>
+    <div class="bal">${bnb(u.balance_nano,4)}<span>BNB</span></div>
+    <div class="earned">${ic("trending-up","sm")} Total earned <b>+${bnb(u.total_earned_nano)} BNB</b></div>
+  </div>
+  <div class="qgrid">
+    <button class="qa" data-act="nav" data-p="tasks"><span class="qic">${ic("list-checks")}</span>Earn BNB</button>
+    <button class="qa" data-act="nav" data-p="withdraw"><span class="qic">${ic("arrow-down-to-line")}</span>Withdraw</button>
+    <button class="qa" data-act="nav" data-p="refs"><span class="qic">${ic("users")}</span>Referrals</button>
+    <button class="qa" data-act="open-bonus"><span class="qic">${ic("gift")}${S.bonusActive?'<span class="dot"></span>':""}</span>Daily Bonus</button>
+  </div>
+  <div class="statgrid">
+    <div class="stat"><div class="ic">${ic("circle-check","sm")}</div><div class="v">${d.completed_tasks}</div><div class="l">Completed tasks</div></div>
+    <div class="stat"><div class="ic" style="background:var(--amber-soft);color:var(--amber)">${ic("hourglass","sm")}</div><div class="v">${d.pending_tasks}</div><div class="l">Pending review</div></div>
+    <div class="stat"><div class="ic">${ic("users","sm")}</div><div class="v">${d.referrals.total}</div><div class="l">Referrals</div></div>
+    <div class="stat"><div class="ic">${ic("coins","sm")}</div><div class="v">${bnb(d.referrals.earnings_nano)}</div><div class="l">Referral BNB</div></div>
+  </div>
+  ${S.bonusActive?`<div class="sec-title"><h3>Daily bonus</h3></div>
+  <div class="card" style="margin:0 16px;background:linear-gradient(140deg,rgba(184,255,90,.1),var(--panel) 55%);border-color:rgba(184,255,90,.22)">
+    <div class="row"><div class="task tic tg" style="margin:0;width:44px;height:44px;border-radius:15px;display:flex;align-items:center;justify-content:center">${ic("gift")}</div>
+    <div class="grow"><b>Have a bonus code?</b><div class="small mut">Enter today's 4-digit code to claim free BNB.</div></div></div>
+    <div class="row" style="margin-top:13px"><input class="input" id="bonus-code" maxlength="4" inputmode="numeric" placeholder="4-digit code" style="letter-spacing:6px;font-weight:800;text-align:center"/>
+    <button class="btn btn-grn sm" data-act="claim-bonus" style="height:47px;padding:0 18px">CLAIM</button></div>
+  </div>`:""}
+  <div class="sec-title"><h3>Featured tasks</h3><button class="linkbtn" data-act="nav" data-p="tasks">View all ${ic("chevron-right","sm")}</button></div>
+  ${featured.length?featured.map(taskCard).join(""):`<div style="margin:0 16px" class="card">${empty("list-checks","No tasks yet","New earning tasks will appear here.")}</div>`}
+  <div class="sec-title"><h3>Announcements</h3><button class="linkbtn" data-act="nav" data-p="announce">All ${ic("chevron-right","sm")}</button></div>
+  ${anns.length?`<div style="padding:0 16px">${anns.map(a=>`<div class="card ann"><h4>${ic("megaphone","sm")} ${esc(a.title)}</h4><p>${esc(a.message)}</p><div class="tiny mut" style="margin-top:8px">${fmtD(a.created_at)}</div></div>`).join("")}</div>`:`<div style="margin:0 16px" class="card">${empty("megaphone","No announcements","You're all caught up.")}</div>`}
+  <div class="sec-title"><h3>Recent activity</h3><button class="linkbtn" data-act="nav" data-p="wallet">Wallet ${ic("chevron-right","sm")}</button></div>
+  <div class="card" style="margin:0 16px">${acts.length?acts.map(txRow).join(""):empty("history","No activity yet","Complete a task to see your first reward.")}</div>
+  <div style="padding:14px 16px 0;display:flex;flex-direction:column;gap:12px">
+    <div class="card"><div class="row"><div class="task tic tg" style="margin:0;width:44px;height:44px;border-radius:15px;display:flex;align-items:center;justify-content:center">${ic("headphones")}</div>
+      <div class="grow"><b>Need help?</b><div class="small mut">Chat with our support team inside the app.</div></div>
+      <button class="btn btn-ghost sm" data-act="nav" data-p="support">OPEN</button></div></div>
+    <div class="card" style="background:linear-gradient(140deg,rgba(184,255,90,.09),var(--panel) 55%)"><div class="row">
+      <div class="task tic tg" style="margin:0;width:44px;height:44px;border-radius:15px;display:flex;align-items:center;justify-content:center">${ic("sparkles")}</div>
+      <div class="grow"><b>Promote Your Socials</b><div class="small mut">Growth & promotion services — contact ${esc(CFG.promoteUrl.replace("https://t.me/","@"))}</div></div>
+      <button class="btn btn-grn sm" data-act="open" data-url="${esc(CFG.promoteUrl)}">CONTACT</button></div></div>
+  </div></div>`}
+
+/* ---------- TASKS ---------- */
+async function pTasks(){
+  const r=await api("/api/tasks");S.tasks=r.tasks;
+  const cats=[["all","All"],["telegram","Telegram"],["whatsapp","WhatsApp"],["website","Website"],["social_media","Social"],["custom_proof","Proof"]];
+  return `<div class="page"><div class="greet"><h2>Task Marketplace</h2><p>Complete tasks. Earn BNB — instantly after verification or review.</p></div>
+    <div class="filters">${cats.map(c=>`<button class="fbtn${S.filter===c[0]?" on":""}" data-act="filter" data-f="${c[0]}">${c[0]!=="all"?ic((c[0]==="telegram"?"send":(TMETA[c[0]]||{}).i||"camera"),"sm"):""}${c[1]}</button>`).join("")}</div>
+    <div id="task-list" style="padding-bottom:6px">${taskList()}</div></div>`}
+function taskList(){
+  const f=S.filter;const map={telegram:["telegram_channel","telegram_group"]};
+  const list=S.tasks.filter(t=>f==="all"||(map[f]||[f]).includes(t.type));
+  if(!list.length)return`<div style="margin:14px 16px 0" class="card">${empty("list-checks","No tasks available","Check back soon — new tasks drop regularly.")}</div>`;
+  return list.map(taskCard).join("")}
+async function doVerify(id,btn){
+  btn.disabled=true;btn.innerHTML=`<span class="spinner" style="width:17px;height:17px;border-width:2px"></span> CHECKING…`;
+  try{const r=await api(`/api/tasks/${id}/verify`,{method:"POST",json:{}});toast(`+${r.reward_bnb} BNB earned`);openModal(`
+    <div style="text-align:center;padding:8px 0 4px"><div class="eicon" style="margin:6px auto 14px;background:var(--grn-soft);color:var(--grn);border-color:rgba(184,255,90,.3)">${ic("badge-check","lg")}</div>
+    <div class="mtitle">Task verified</div><div class="msub">Your Telegram membership was confirmed.</div>
+    <div style="font-size:34px;font-weight:900;color:var(--grn)">+${esc(r.reward_bnb)} BNB</div>
+    <div class="mbtns"><button class="btn btn-grn" data-act="close-modal">CONTINUE</button></div></div>`);
+    const t=S.tasks.find(x=>x.id===id);if(t){t.completed=true}$("#task-list")&&($("#task-list").innerHTML=taskList())}
+  catch(e){toast(e.message,false);btn.disabled=false;btn.innerHTML=`${ic("shield-check")} VERIFY`}
+  icons()}
+async function doStart(id){try{const r=await api(`/api/tasks/${id}/start`,{method:"POST",json:{}});S.started[id]=true;if(r.url)openLink(r.url);
+  const t=S.tasks.find(x=>x.id===id);if(t){const el=$("#task-list");el&&(el.innerHTML=taskList());icons()}}catch(e){toast(e.message,false)}}
+function proofSheet(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;
+  openModal(`<div class="mtitle">Submit proof</div><div class="msub">${esc(t.title)} — upload a screenshot showing you completed it.</div>
+  ${t.instructions?`<div class="winfo">${ic("info","sm")} ${esc(t.instructions)}</div>`:""}
+  <label class="lbl">Screenshot / proof file</label>
+  <label class="filepick" for="proof-file">${ic("upload")} <span id="proof-name">Choose PNG, JPG, WEBP or PDF</span></label>
+  <input type="file" id="proof-file" accept="image/png,image/jpeg,image/webp,application/pdf" class="hidden"/>
+  <label class="lbl">Comment (optional)</label>
+  <textarea class="input" id="proof-comment" maxlength="500" placeholder="Anything we should know?"></textarea>
+  <div class="mbtns"><button class="btn btn-ghost" data-act="close-modal">CANCEL</button><button class="btn btn-grn" data-act="proof-send" data-id="${id}">${ic("send")} SUBMIT</button></div>`);
+  $("#proof-file").addEventListener("change",e=>{const f=e.target.files[0];$("#proof-name").textContent=f?f.name+" ("+Math.round(f.size/1024)+" KB)":"Choose PNG, JPG, WEBP or PDF"})}
+async function proofSend(id,btn){
+  const f=$("#proof-file").files[0];if(!f){toast("Please choose a proof file first",false);return}
+  if(f.size>6*1024*1024){toast("File too large (max 6 MB)",false);return}
+  btn.disabled=true;const fd=new FormData();fd.append("proof",f);fd.append("comment",$("#proof-comment").value||"");
+  try{await api(`/api/tasks/${id}/submit`,{method:"POST",body:fd});closeModal();toast("Proof submitted for review");
+    const t=S.tasks.find(x=>x.id===id);if(t)t.submission={status:"pending"};const el=$("#task-list");el&&(el.innerHTML=taskList());icons()}
+  catch(e){toast(e.message,false);btn.disabled=false}}
+
+/* ---------- WALLET ---------- */
+async function pWallet(){
+  const w=await api("/api/wallet");S.walletData=w;const txs=await api("/api/transactions");
+  const win=w.window;const reqOk=w.approved_tasks>=w.min_approved_tasks;
+  return `<div class="page"><div class="greet"><h2>Wallet</h2><p>Your BNB balance, withdrawals and full ledger.</p></div>
+  <div class="wbal"><div class="tiny mut" style="letter-spacing:1.5px;font-weight:800">AVAILABLE BALANCE</div>
+    <div class="v">${bnb(w.balance_nano,4)}<span>BNB</span></div>
+    <div class="row" style="margin-top:14px"><div class="grow stat" style="padding:10px 12px"><div class="tiny mut">Total earned</div><b class="pos">+${bnb(w.total_earned_nano)}</b></div>
+      <div class="grow stat" style="padding:10px 12px"><div class="tiny mut">Withdrawn</div><b>${bnb(w.total_withdrawn_nano)}</b></div></div>
+  </div>
+  <div class="sec-title"><h3>BNB wallet</h3><span>BNB Connect</span></div>
+  <div class="card" style="margin:0 16px" id="bnb-card">${bnbCardHtml(w)}</div>
+  <div class="sec-title"><h3>Withdraw</h3><span>${esc(win.local_time)} ${esc(win.timezone)}</span></div>
+  <div class="card" style="margin:0 16px">
+    ${win.enabled?(win.open
+      ?`<div class="winfo grn" style="margin-top:0">${ic("circle-check","sm")} Withdrawal window is OPEN — closes ${esc(win.end)} (${esc(win.timezone)})</div>`
+      :`<div class="winfo amber" style="margin-top:0">${ic("clock","sm")} Withdrawals open from ${fmtClock(win.start)} to ${fmtClock(win.end)} (${esc(win.timezone)}).</div>`)
+      :`<div class="winfo red" style="margin-top:0">${ic("circle-x","sm")} Withdrawals are temporarily disabled by admin.</div>`}
+    ${w.active_withdrawal?`<div class="winfo amber" style="margin-top:12px">${ic("hourglass","sm")} Active withdrawal ${esc(w.active_withdrawal.receipt_id)} — ${esc(w.active_withdrawal.status)}. Funds are reserved.</div>`:""}
+    <button class="btn btn-grn" style="margin-top:14px" data-act="nav" data-p="withdraw">${ic("arrow-down-to-line")} OPEN WITHDRAWAL</button>
+    <div class="tiny mut" style="margin-top:10px;text-align:center">Min ${bnb(w.min_withdrawal_nano)} BNB · ${w.min_approved_tasks} approved tasks required${BigInt(w.withdrawal_fee_nano)>0n?" · fee "+bnb(w.withdrawal_fee_nano)+" BNB":""}</div>
+  </div>
+  <div class="sec-title"><h3>Withdrawal history</h3></div>
+  <div class="card" style="margin:0 16px">${w.withdrawals.length?w.withdrawals.map(wdRow).join(""):empty("receipt","No withdrawals","Your withdrawal requests will appear here.")}</div>
+  <div class="sec-title"><h3>Transactions</h3></div>
+  <div class="card" style="margin:0 16px">${txs.transactions.length?txs.transactions.map(txRow).join(""):empty("history","No transactions","Your ledger is empty for now.")}</div></div>`}
+const chk=(ok,label)=>`<span class="chip${ok?" grn":""}">${ic(ok?"check":"x","sm")} ${esc(label)}</span>`;
+function bnbCardHtml(w){
+  return `<div class="row"><div class="task tic" style="margin:0;width:44px;height:44px;border-radius:15px;display:flex;align-items:center;justify-content:center">${ic("wallet")}</div>
+    <div class="grow"><b>${w.wallet_address?"BNB Smart Chain wallet saved":"Add BNB Smart Chain wallet"}</b><div class="small mut">Use a public BSC address beginning with 0x. Never enter a seed phrase.</div></div>
+    ${w.wallet_address?`<span class="chip grn">${ic("badge-check","sm")} SAVED</span>`:""}</div>
+    ${w.wallet_address?`<div class="addr"><code>${esc(w.wallet_address)}</code><button class="iconbtn" data-act="copy" data-txt="${esc(w.wallet_address)}">${ic("copy","sm")}</button></div>`:""}
+    <label class="lbl">BNB Smart Chain wallet address</label>
+    <div class="row"><input class="input" id="wallet-manual" placeholder="0x + 40 hexadecimal characters" value="${esc(w.wallet_address||"")}" style="flex:1;min-width:0"/><button class="btn btn-grn sm" data-act="bnb-manual">SAVE</button></div>
+    ${w.wallet_address?`<button class="btn btn-ghost" style="margin-top:10px" data-act="bnb-disconnect">${ic("x")} REMOVE WALLET</button>`:""}
+    <div class="tiny mut" style="margin-top:10px">Only your public wallet address is stored. Never share your seed phrase or private key.</div>`}
+
+function wdRow(x){const st={pending:["amber","hourglass","Pending"],processing:["amber","loader","Processing"],paid:["grn","circle-check","Paid"],rejected:["red","circle-x","Rejected"]}[x.status]||["amber","hourglass",x.status];
+  return `<div class="wdrow"><div class="aic" style="width:38px;height:38px;border-radius:13px;background:var(--panel2);color:var(--mut);display:flex;align-items:center;justify-content:center">${ic("receipt")}</div>
+  <div class="grow"><b style="font-size:14px">${bnb(x.amount_nano)} BNB</b><div class="tiny mut">${esc(x.receipt_id)} · ${fmtT(x.created_at)}</div>
+  ${x.status==="rejected"&&x.reject_reason?`<div class="tiny" style="color:var(--red)">${esc(x.reject_reason)}</div>`:""}</div>
+  <div style="text-align:right"><span class="chip ${st[0]}">${ic(st[1],"sm")} ${st[2]}</span>
+  ${x.status==="paid"?`<div><button class="linkbtn" style="margin-top:5px;justify-content:flex-end" data-act="receipt" data-id="${x.id}">Receipt ${ic("chevron-right","sm")}</button></div>`:""}</div></div>`}
+async function showReceipt(id){
+  try{const r=(await api(`/api/withdrawals/${id}/receipt`)).receipt;
+    const rr=(k,v)=>`<div class="rrow"><span>${k}</span><b>${v}</b></div>`;
+    openModal(`<div class="receipt"><div class="rhead"><div class="rlogo">${logoImg()}</div><h3>XIT BNB</h3><div class="rsub">PAYMENT RECEIPT</div></div>
+      ${rr("Receipt ID",`<span style="color:var(--grn)">${esc(r.receipt_id)}</span>`)}
+      ${rr("Username",esc(r.username))}
+      ${rr("Amount",esc(r.amount_bnb)+" BNB")}
+      ${rr("Fee",esc(r.fee_bnb)+" BNB")}
+      ${rr("Wallet",esc(r.wallet))}
+      <div class="rtotal">${rr("Net received",`<b style="color:var(--grn)">${esc(r.net_bnb)} BNB</b>`)}</div>
+      ${rr("Status",`<span class="chip ${r.status==="paid"?"grn":r.status==="rejected"?"red":"amber"}">${esc(r.status.toUpperCase())}</span>`)}
+      ${rr("Processed date",r.processed_at?fmtT(r.processed_at):"Pending")}
+      ${rr("Processed by",r.processed_by?esc(String(r.processed_by)):"XIT BNB")}
+      ${rr("Payment method",r.tx_hash?"Blockchain transfer":"Manual payout (verified)")}
+      ${r.tx_hash?`<div class="winfo" style="margin-top:12px">${ic("link","sm")} Tx: ${esc(r.tx_hash.slice(0,28))}${r.tx_hash.length>28?"…":""}</div>`:""}
+      ${r.proof_id?`<button class="btn btn-ghost" style="margin-top:12px" data-act="receipt-proof" data-id="${r.proof_id}">${ic("paperclip")} VIEW PAYMENT PROOF</button>`:""}
+      </div>
+      <div class="mbtns"><button class="btn btn-grn" data-act="close-modal">DONE</button></div>`)}
+  catch(e){toast(e.message,false)}}
+function initBnb(){}
+
+async function wdCreate(btn){
+  const amt=($("#wd-amt")||{}).value;if(!amt){toast("Enter an amount",false);return}
+  btn.disabled=true;
+  try{const r=await api("/api/withdrawals",{method:"POST",json:{amount:amt}});toast("Withdrawal created — funds reserved");
+    openModal(`<div style="text-align:center;padding:8px 0 4px"><div class="eicon" style="margin:6px auto 14px;background:var(--amber-soft);color:var(--amber);border-color:rgba(255,176,46,.3)">${ic("hourglass","lg")}</div>
+      <div class="mtitle">Withdrawal queued</div><div class="msub">Receipt <b style="color:var(--grn)">${esc(r.withdrawal.receipt_id)}</b></div>
+      <div style="font-size:30px;font-weight:900">${bnb(r.withdrawal.amount_nano)} BNB</div>
+      <div class="small mut" style="margin-top:6px">Your funds are reserved and will be processed by our team.</div>
+      <div class="mbtns"><button class="btn btn-grn" data-act="close-reload" data-p="wallet">DONE</button></div></div>`)}
+  catch(e){toast(e.message,false)}btn.disabled=false}
+
+/* ---------- REFERRALS ---------- */
+async function pRefs(){
+  const r=await api("/api/referrals");S.referrals=r;
+  return `<div class="page"><div class="greet"><h2>Referrals</h2><p>Invite friends and earn ${bnb(r.reward_nano)} BNB for each qualified referral.</p></div>
+  <div class="hero" style="margin-top:14px"><div class="hello">YOUR REFERRAL EARNINGS</div>
+    <div class="bal" style="font-size:36px">${bnb(r.stats.earnings_nano)}<span>BNB</span></div>
+    <div class="reflink"><code id="ref-code">${esc(r.link)}</code><button class="iconbtn" data-act="copy" data-txt="${esc(r.link)}">${ic("copy","sm")}</button></div>
+    <div class="mbtns"><button class="btn btn-grn" data-act="share-ref">${ic("share-2")} INVITE FRIENDS</button><button class="btn btn-ghost" data-act="copy" data-txt="${esc(r.link)}">${ic("copy")} COPY</button></div>
+  </div>
+  <div class="statgrid" style="grid-template-columns:1fr 1fr 1fr">
+    <div class="stat"><div class="v">${r.stats.total}</div><div class="l">Total</div></div>
+    <div class="stat"><div class="v pos">${r.stats.qualified}</div><div class="l">Qualified</div></div>
+    <div class="stat"><div class="v" style="color:var(--amber)">${r.stats.pending}</div><div class="l">Pending</div></div>
+  </div>
+  <div class="card" style="margin:14px 16px 0"><div class="winfo">${ic("info","sm")} A referral qualifies after they complete ${r.min_tasks} approved task${r.min_tasks>1?"s":""}. Self-referrals and duplicates are blocked.</div></div>
+  <div class="sec-title"><h3>Your referrals</h3></div>
+  <div class="card" style="margin:0 16px">${r.referrals.length?r.referrals.map(x=>`<div class="act">
+      <div class="aic" style="background:var(--grn-soft);color:var(--grn)">${ic("user")}</div>
+      <div class="grow"><b style="font-size:13.5px">${esc(x.first_name||x.username||"User")}</b><div class="tiny mut">${x.username?"@"+esc(x.username)+" · ":""}${fmtD(x.created_at)}</div></div>
+      ${x.status==="qualified"?`<span class="chip grn">${ic("badge-check","sm")} +${bnb(x.reward_nano)}</span>`:`<span class="chip amber">${ic("hourglass","sm")} pending</span>`}</div>`).join("")
+    :empty("users","No referrals yet","Share your link and start earning.")}</div></div>`}
+
+/* ---------- MORE / NOTIFS / ANNOUNCEMENTS ---------- */
+async function pMore(){
+  const u=S.user;const st={active:["grn","badge-check","Active"],suspended:["amber","circle-pause","Suspended"],banned:["red","ban","Banned"]}[u.status]||["grn","badge-check","Active"];
+  return `<div class="page"><div class="greet"><h2>More</h2><p>Profile, support and legal.</p></div>
+  <div class="mgroup"><div class="pcard"><div class="avatar">${esc((u.first_name||"U")[0].toUpperCase())}</div>
+    <div><b style="font-size:18px">${esc([u.first_name,u.last_name].filter(Boolean).join(" ")||"User")}</b>
+    <div class="mut small">${u.username?"@"+esc(u.username):"No username"}</div></div>
+    <div class="row" style="justify-content:center;flex-wrap:wrap;gap:6px">
+      <span class="chip">${ic("hash","sm")} ${u.id}</span><span class="chip">${ic("calendar","sm")} Joined ${fmtD(u.created_at)}</span>
+      <span class="chip ${st[0]}">${ic(st[1],"sm")} ${st[2]}</span></div></div></div>
+  <div class="mgroup">
+    ${mRow("bell","Notifications",S.unread?S.unread+" unread":"All caught up","notif",S.unread)}
+    ${mRow("headphones","Support chat","Talk to our team","support")}
+    ${mRow("megaphone","Announcements","Latest platform news","announce")}
+  </div>
+  <div class="mgroup">
+    <button class="mrow" data-act="open" data-url="${esc(CFG.promoteUrl)}"><span class="mic">${ic("sparkles")}</span><span class="grow"><h4>Promote Your Socials</h4><p>Contact ${esc(CFG.promoteUrl.replace("https://t.me/","@"))} for promotion</p></span>${ic("chevron-right")}</button>
+    <button class="mrow" data-act="open" data-url="${esc(CFG.channelUrl)}"><span class="mic">${ic("send")}</span><span class="grow"><h4>Our Channel</h4><p>Updates, drops and payout alerts</p></span>${ic("chevron-right")}</button>
+    <button class="mrow" data-act="open" data-url="${esc(CFG.supportUrl)}"><span class="mic">${ic("message-circle")}</span><span class="grow"><h4>External Support</h4><p>${esc(CFG.supportUrl.replace("https://t.me/","@"))}</p></span>${ic("chevron-right")}</button>
+  </div>
+  <div class="mgroup">
+    <button class="mrow" data-act="legal" data-k="terms"><span class="mic">${ic("file-text")}</span><span class="grow"><h4>Terms of Use</h4></span>${ic("chevron-right")}</button>
+    <button class="mrow" data-act="legal" data-k="privacy"><span class="mic">${ic("lock")}</span><span class="grow"><h4>Privacy Policy</h4></span>${ic("chevron-right")}</button>
+  </div>
+  <div class="tiny mut" style="text-align:center;margin-top:18px">XIT BNB · Complete tasks. Earn BNB.</div></div>`}
+const mRow=(i,t,s,p,b)=>`<button class="mrow" data-act="nav" data-p="${p}"><span class="mic">${ic(i)}</span><span class="grow"><h4>${t}</h4><p>${s}</p></span>${b?`<span class="cbadge" style="position:static">${b}</span>`:""}${ic("chevron-right")}</button>`;
+async function pNotif(){
+  const r=await api("/api/notifications");S.unread=0;
+  api("/api/notifications/read",{method:"POST",json:{}}).catch(()=>{});
+  const tb=$("#topbar");tb.querySelector(".badge-dot")?.remove();
+  const NICON={reward:"coins",task_rejected:"circle-x",referral:"users",withdrawal:"receipt",violation:"triangle-alert",balance:"wallet",bonus:"gift",announcement:"megaphone",support:"headphones",account:"shield",admin:"crown"};
+  return `<div class="page"><div class="backrow"><button class="iconbtn" data-act="nav" data-p="more">${ic("chevron-left")}</button><h2>Notifications</h2></div>
+  <div class="card" style="margin:14px 16px 0">${r.notifications.length?r.notifications.map(n=>`<button class="act actbtn" data-act="nav" data-p="${NOTIF_NAV[n.type]||"notif"}">
+    <div class="aic" style="background:var(--grn-soft);color:var(--grn)">${ic(NICON[n.type]||"bell")}</div>
+    <div class="grow"><b style="font-size:13.5px">${esc(n.title)}</b><div class="small mut">${esc(n.message)}</div><div class="tiny mut">${fmtT(n.created_at)}</div></div>
+    ${n.read?"":'<span style="width:9px;height:9px;border-radius:50%;background:var(--grn);flex:none"></span>'}${ic("chevron-right","sm")}</button>`).join("")
+    :empty("bell","No notifications","Rewards, payouts and updates will appear here.")}</div></div>`}
+async function pAnnounce(){
+  const r=await api("/api/announcements");
+  return `<div class="page"><div class="backrow"><button class="iconbtn" data-act="nav" data-p="more">${ic("chevron-left")}</button><h2>Announcements</h2></div>
+  <div style="padding:14px 16px 0">${r.announcements.length?r.announcements.map(a=>`<div class="card ann"><h4>${ic("megaphone","sm")} ${esc(a.title)}</h4><p>${esc(a.message)}</p><div class="tiny mut" style="margin-top:8px">${fmtD(a.created_at)}</div></div>`).join(""):`<div class="card">${empty("megaphone","No announcements","You're all caught up.")}</div>`}</div></div>`}
+
+/* ---------- SUPPORT CHAT ---------- */
+async function pSupport(){
+  const r=await api("/api/support");S.supConv=r.conversation;
+  return `<div class="page"><div class="backrow"><button class="iconbtn" data-act="nav" data-p="more">${ic("chevron-left")}</button><h2>Support</h2>
+    <span class="grow"></span><button class="iconbtn" data-act="open" data-url="${esc(CFG.supportUrl)}">${ic("message-circle")}</button></div>
+  <div class="pad" style="padding-left:16px;padding-right:16px"><div class="winfo${r.conversation.status==="open"?" grn":" amber"}">${ic(r.conversation.status==="open"?"circle-check":"lock","sm")} ${r.conversation.status==="open"?"Conversation open — we reply here.":"Conversation closed by support. External support: "+esc(CFG.supportUrl.replace("https://t.me/","@"))}</div></div>
+  <div class="chat" id="chat">${chatBubbles(r.messages)}</div>
+  ${r.conversation.status==="open"?`<div class="composer"><input class="input" id="chat-in" maxlength="1500" placeholder="Write a message…"/><button class="sendbtn" data-act="send-chat">${ic("send")}</button></div>`:""}</div>`}
+const chatBubbles=ms=>ms.length?ms.map(m=>`<div class="bubble ${m.sender_role==="user"?"me":"them"}">${esc(m.message)}<span class="t">${m.sender_role==="admin"?"Support · ":""}${fmtT(m.created_at)}</span></div>`).join("")
+  :empty("message-circle","No messages yet","Say hello — our team replies here.");
+async function sendChat(){
+  const inp=$("#chat-in");const v=(inp.value||"").trim();if(!v)return;inp.value="";
+  try{await api("/api/support/messages",{method:"POST",json:{message:v}});const r=await api("/api/support");const c=$("#chat");c&&(c.innerHTML=chatBubbles(r.messages));icons();scrollChat()}
+  catch(e){toast(e.message,false)}}
+function scrollChat(){setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"}),60)}
+const PAGES_AFTER={support:()=>{scrollChat();S.timers.push(setInterval(async()=>{try{const r=await api("/api/support");const c=$("#chat");if(c)c.innerHTML=chatBubbles(r.messages)}catch(e){}},7000))}};
+
+/* ---------- actions dispatcher ---------- */
+const ACT={
+ "nav":d=>navTo(d.p,d.arg),"reload-page":()=>navTo(S.page,S.arg),"close-modal":()=>closeModal(),
+ "close-reload":d=>{closeModal();navTo(d.p||S.page)},
+ "gate-verify":()=>verifyJoin(),"gate-reopen":()=>location.reload(),
+ "gate-tg":()=>openLink(CFG.channelUrl),"open":d=>openLink(d.url),
+ "copy":d=>copyText(d.txt),
+ "filter":d=>{S.filter=d.f;$$(".fbtn").forEach(b=>b.classList.toggle("on",b.dataset.f===d.f));const el=$("#task-list");el&&(el.innerHTML=taskList());icons()},
+ "task-start":async(d,el)=>{el.disabled=true;await doStart(+d.id);el.disabled=false},
+ "task-open":async d=>{try{const r=await api(`/api/tasks/${d.id}/start`,{method:"POST",json:{}});if(r.url)openLink(r.url)}catch(e){toast(e.message,false)}},
+ "task-verify":(d,el)=>doVerify(+d.id,el),
+ "proof-sheet":d=>proofSheet(+d.id),"proof-send":(d,el)=>proofSend(+d.id,el),
+ "claim-bonus":async()=>{const code=($("#bonus-code")||{}).value||"";try{const r=await api("/api/bonus/claim",{method:"POST",json:{code}});toast(`+${r.reward_bnb} BNB bonus claimed`);$("#bonus-code").value="";}catch(e){toast(e.message,false)}},
+ "open-bonus":()=>openModal(`<div class="mtitle">Daily bonus</div><div class="msub">${S.bonusActive?"Enter your 4-digit code to claim free BNB.":"No active bonus codes right now — watch our channel for the next drop."}</div>
+   <input class="input" id="bonus-code" maxlength="4" inputmode="numeric" placeholder="4-digit code" style="letter-spacing:8px;font-weight:800;text-align:center;font-size:20px"/>
+   <div class="mbtns"><button class="btn btn-ghost" data-act="close-modal">CLOSE</button><button class="btn btn-grn" data-act="claim-bonus" ${S.bonusActive?"":"disabled"}>CLAIM</button></div>`),
+ "bnb-open":()=>{const i=$("#wallet-manual");if(i)i.focus();else toast("Enter your BNB Smart Chain address in the wallet field.",false)},
+ "bnb-manual":async d=>{const v=($("#wallet-manual")||{}).value||"";try{const r=await api("/api/wallet/connect",{method:"POST",json:{address:v}});toast("Wallet saved");S.walletData&&(S.walletData.wallet_address=r.wallet_address);const c=$("#bnb-card");c&&(c.innerHTML=bnbCardHtml(S.walletData),icons())}catch(e){toast(e.message,false)}},
+ "bnb-disconnect":async()=>{try{await api("/api/wallet/disconnect",{method:"POST",json:{}});toast("Wallet disconnected");S.walletData&&(S.walletData.wallet_address=null);const c=$("#bnb-card");c&&(c.innerHTML=bnbCardHtml(S.walletData),icons())}catch(e){toast(e.message,false)}},
+ "wd-max":()=>{const i=$("#wd-amt");i&&S.walletData&&(i.value=bnb(S.walletData.balance_nano))},
+ "wd-create":(d,el)=>wdCreate(el),
+ "receipt":d=>showReceipt(+d.id),
+ "share-ref":()=>{const r=S.referrals;openLink("https://t.me/share/url?url="+encodeURIComponent(r?r.link:"")+"&text="+encodeURIComponent("Complete tasks. Earn BNB on XIT BNB."))},
+ "send-chat":()=>sendChat(),
+ "legal":d=>{const t=d.k==="terms"?["Terms of Use","Complete real tasks, earn real BNB. Rewards are credited once per task. Telegram membership tasks are re-verified after a monitoring period; leaving early reverses the reward. Withdrawals are processed during the published daily window; minimums and rules are shown in the Wallet. Abuse, fake proofs or multi-accounting leads to suspension and forfeiture.","file-text"]:["Privacy Policy","We store your Telegram ID, username, task activity, ledger and connected public wallet address to operate XIT BNB. We never ask for or store seed phrases or private keys. Support messages are kept to serve you. We never sell your data.","lock"];
+   openModal(`<div class="mtitle">${t[0]}</div><div class="msub">${t[1]}</div><div class="mbtns"><button class="btn btn-grn" data-act="close-modal">GOT IT</button></div>`)}
+};
+
+/* ================= ADMIN ================= */
+const aback=t=>`<div class="backrow"><button class="iconbtn" data-act="nav" data-p="admin">${ic("chevron-left")}</button><h2>${t}</h2></div>`;
+const adminStat=(v,l,c)=>`<div class="stat"><div class="v" ${c?`style="color:${c}"`:""}>${v}</div><div class="l">${l}</div></div>`;
+async function fetchBlob(path){const h={"X-Telegram-Init-Data":INIT};if(!INIT)h["X-Dev-User-Id"]=localStorage.utdev||"7544237615";
+  const r=await fetch(path,{headers:h});if(!r.ok)throw new Error("Cannot load file");return r.blob()}
+
+async function pAdmin(){
+  const r=await api("/api/admin/overview");const s=r.stats;
+  const cells=[["activity","Overview","a_overview"],["users","Users","a_users"],["list-checks","Tasks","a_tasks"],
+   ["camera","Submissions","a_subs",s.submissions_pending],["receipt","Withdrawals","a_wds",s.withdrawals_pending+s.withdrawals_processing],
+   ["users","Referrals","a_refs"],["shield-half","Membership","a_member"],["gift","Bonus","a_bonus"],
+   ["megaphone","Announce","a_ann"],["bell","Notify","a_notify"],["headphones","Support","a_support",s.support_admin_unread],
+   ["palette","Branding","a_brand"],["settings","Settings","a_settings"],["scroll-text","Audit","a_audit"]];
+  return `<div class="page"><div class="greet"><h2>Admin Panel</h2><p>Full control — every number below is live from the database.</p></div>
+  <div class="statgrid">
+    ${adminStat(s.users_total,"Users")}${adminStat(s.users_active_24h,"Active 24h")}
+    ${adminStat(s.submissions_pending,"Pending proofs","var(--amber)")}${adminStat(s.withdrawals_pending+s.withdrawals_processing,"Open withdrawals","var(--amber)")}
+    ${adminStat(bnb(s.rewards_paid_nano)+" BNB","Rewards paid","var(--grn)")}${adminStat(bnb(s.withdrawals_paid_nano)+" BNB","BNB paid out")}
+  </div>
+  <div class="agrid">${cells.map(c=>`<button class="acell" data-act="nav" data-p="${c[2]}">${ic(c[0])}${c[1]}${c[3]?`<span class="cbadge">${c[3]}</span>`:""}</button>`).join("")}</div></div>`}
+
+async function aOverview(){const s=(await api("/api/admin/overview")).stats;
+  const rows=[["Registered users",s.users_total],["Active (24h)",s.users_active_24h],["Banned",s.users_banned],
+  ["Tasks (total / active)",s.tasks_total+" / "+s.tasks_active],["Task completions",s.completions_total],
+  ["Submissions pending",s.submissions_pending],["Submissions approved",s.submissions_approved],["Submissions rejected",s.submissions_rejected],
+  ["Rewards paid","+"+bnb(s.rewards_paid_nano)+" BNB"],["Withdrawals pending",s.withdrawals_pending],["Withdrawals processing",s.withdrawals_processing],
+  ["Withdrawals paid",s.withdrawals_paid+" ("+bnb(s.withdrawals_paid_nano)+" BNB)"],["Referrals (total / qualified)",s.referrals_total+" / "+s.referrals_qualified],
+  ["Memberships monitoring",s.memberships_monitoring],["Membership violations",s.violations_total],
+  ["Support conversations open",s.support_open],["Support unread (admin)",s.support_admin_unread]];
+  return `<div class="page">${aback("Overview")}<div class="card" style="margin:14px 16px 0">${rows.map(r=>`<div class="rrow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("")}</div></div>`}
+
+async function aUsers(){return `<div class="page">${aback("Users")}
+  <div class="pad"><div class="row"><input class="input" id="a-user-q" placeholder="Search by ID, username or name" value="${esc(S.aq||"")}" style="flex:1"/>
+  <button class="btn btn-grn sm" style="height:47px" data-act="a-user-search">${ic("search")}</button></div></div>
+  <div id="a-users-list">${await aUsersList(S.aq||"")}</div></div>`}
+async function aUsersList(q){try{const r=await api("/api/admin/users"+(q?"?q="+encodeURIComponent(q):""));
+  if(!r.users.length)return`<div class="card" style="margin:14px 16px 0">${empty("users","No users found","Try a different search.")}</div>`;
+  return `<div class="card" style="margin:14px 16px 0">${r.users.map(u=>`<button class="mrow" style="padding:13px 0" data-act="a-user" data-id="${u.id}">
+    <span class="mic">${ic("user")}</span><span class="grow"><h4>${esc([u.first_name,u.last_name].filter(Boolean).join(" ")||u.username||("User "+u.id))}</h4>
+    <p>${u.username?"@"+esc(u.username)+" · ":""}${u.id} · ${bnb(u.balance_nano)} BNB · ${u.completed_tasks} tasks</p></span>
+    <span class="chip ${u.status==="active"?"grn":u.status==="banned"?"red":"amber"}">${u.status}</span></button>`).join("")}</div>`}catch(e){return`<div class="card" style="margin:14px 16px 0">${empty("triangle-alert","Error",e.message)}</div>`}}
+
+async function aUser(uid){
+  const r=await api("/api/admin/users/"+uid);const u=r.user;
+  return `<div class="page">${aback("User profile")}
+  <div class="mgroup"><div class="pcard"><div class="avatar">${esc((u.first_name||"U")[0].toUpperCase())}</div>
+    <div><b style="font-size:18px">${esc([u.first_name,u.last_name].filter(Boolean).join(" ")||"User")}</b>
+    <div class="mut small">${u.username?"@"+esc(u.username):"no username"} · ${u.id}</div></div>
+    <div class="row" style="justify-content:center;flex-wrap:wrap;gap:6px">
+      <span class="chip grn">${ic("wallet","sm")} ${bnb(u.balance_nano)} BNB</span>
+      <span class="chip">${ic("circle-check","sm")} ${r.completed_tasks} tasks</span>
+      <span class="chip">${ic("hourglass","sm")} ${r.pending_submissions} in review</span>
+      <span class="chip">${ic("users","sm")} ${r.referrals.total} refs</span>
+      <span class="chip ${u.status==="active"?"grn":u.status==="banned"?"red":"amber"}">${u.status}</span></div></div></div>
+  <div class="pad" style="display:flex;gap:9px;flex-wrap:wrap">
+    <button class="btn btn-grn sm" data-act="a-adjust" data-id="${u.id}" data-dir="credit">${ic("circle-plus","sm")} ADD BNB</button>
+    <button class="btn btn-amber sm" data-act="a-adjust" data-id="${u.id}" data-dir="debit">${ic("circle-minus","sm")} SUBTRACT</button>
+    ${u.status!=="banned"?`<button class="btn btn-red sm" data-act="a-status" data-id="${u.id}" data-a="ban">${ic("ban","sm")} BAN</button>`:`<button class="btn btn-ghost sm" data-act="a-status" data-id="${u.id}" data-a="unban">${ic("shield-check","sm")} UNBAN</button>`}
+    ${u.status!=="suspended"?`<button class="btn btn-ghost sm" data-act="a-status" data-id="${u.id}" data-a="suspend">${ic("circle-pause","sm")} SUSPEND</button>`:`<button class="btn btn-ghost sm" data-act="a-status" data-id="${u.id}" data-a="unsuspend">${ic("play","sm")} ACTIVATE</button>`}
+  </div>
+  <div class="sec-title"><h3>Recent transactions</h3></div>
+  <div class="card" style="margin:0 16px">${r.transactions.length?r.transactions.map(txRow).join(""):empty("history","No transactions","—")}</div>
+  <div class="sec-title"><h3>Withdrawals</h3></div>
+  <div class="card" style="margin:0 16px">${r.withdrawals.length?r.withdrawals.map(wdRow).join(""):empty("receipt","None","—")}</div></div>`}
+function adjustSheet(uid,dir){openModal(`<div class="mtitle">${dir==="credit"?"Add":"Subtract"} BNB</div>
+  <div class="msub">User ${uid} · every adjustment is audit-logged with before/after balances.</div>
+  <label class="lbl">Amount (BNB)</label><input class="input" id="adj-amt" inputmode="decimal" placeholder="0.05"/>
+  <label class="lbl">Reason (required)</label><input class="input" id="adj-why" maxlength="300" placeholder="e.g. Promo compensation"/>
+  <div class="mbtns"><button class="btn btn-ghost" data-act="close-modal">CANCEL</button>
+  <button class="btn ${dir==="credit"?"btn-grn":"btn-amber"}" data-act="a-adjust-go" data-id="${uid}" data-dir="${dir}">CONFIRM</button></div>`)}
+
+const TTYPES=[["telegram_channel","Telegram Channel"],["telegram_group","Telegram Group"],["whatsapp","WhatsApp"],["website","Website"],["social_media","Social Media"],["custom_proof","Custom Proof"]];
+async function aTasks(){const r=await api("/api/admin/tasks");S.atasks=r.tasks;
+  return `<div class="page">${aback("Tasks")}
+  <div class="pad"><button class="btn btn-grn" data-act="a-task-form">${ic("circle-plus")} CREATE TASK</button></div>
+  ${r.tasks.length?r.tasks.map(t=>{const m=TMETA[t.type]||TMETA.custom_proof;return `<div class="task">
+    <div class="thead"><div class="tic${m.tg?" tg":""}">${ic(m.i)}</div>
+    <div class="grow"><h4>${esc(t.title)}</h4><div class="desc">${esc(t.description||m.l)}</div></div>
+    <div class="reward"><b>+${bnb(t.reward_nano)}</b><span>BNB</span></div></div>
+    <div class="tmeta"><span class="chip">${m.l}</span><span class="chip">${t.current_completions}${t.max_completions?"/"+t.max_completions:""} done</span>
+      ${t.expires_at?`<span class="chip amber">ends ${fmtT(t.expires_at)}</span>`:""}${t.featured?`<span class="chip grn">featured</span>`:""}
+      <span class="chip ${t.active?"grn":"red"}">${t.active?"active":"inactive"}</span></div>
+    <div class="tactions"><button class="btn btn-ghost sm" data-act="a-task-form" data-id="${t.id}">${ic("pencil","sm")} EDIT</button>
+      <button class="btn ${t.active?"btn-amber":"btn-grn"} sm" data-act="a-task-toggle" data-id="${t.id}">${t.active?"DEACTIVATE":"ACTIVATE"}</button>
+      <button class="btn btn-red sm" data-act="a-task-del" data-id="${t.id}">${ic("trash-2","sm")}</button></div></div>`}).join("")
+   :`<div class="card" style="margin:14px 16px 0">${empty("list-checks","No tasks yet","Create your first task to start paying users.")}</div>`}</div>`}
+function taskFormSheet(t){const isEdit=!!t;t=t||{type:"telegram_channel",active:true};
+  const sel=(id,opts,val)=>`<select class="input" id="${id}">${opts.map(o=>`<option value="${o[0]}" ${String(val)===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>`;
+  openModal(`<div class="mtitle">${isEdit?"Edit task":"Create task"}</div><div class="msub">Rewards use integer nanoBNB — shown here in BNB.</div>
+  <label class="lbl">Title</label><input class="input" id="tf-title" maxlength="160" value="${esc(t.title||"")}" placeholder="Join our Telegram channel"/>
+  <label class="lbl">Description</label><input class="input" id="tf-desc" maxlength="600" value="${esc(t.description||"")}"/>
+  <label class="lbl">Instructions (shown before proof upload)</label><textarea class="input" id="tf-inst" maxlength="1200">${esc(t.instructions||"")}</textarea>
+  <label class="lbl">Type</label>${sel("tf-type",TTYPES,t.type)}
+  <label class="lbl">Reward (BNB)</label><input class="input" id="tf-reward" inputmode="decimal" value="${t.reward_nano!=null?bnb(t.reward_nano):(S.defReward||"0.03")}"/>
+  <label class="lbl">Telegram target (@channel / @group / chat id) — telegram types</label><input class="input" id="tf-target" value="${esc(t.telegram_target||"")}" placeholder="@channelname"/>
+  <label class="lbl">URL (website / whatsapp / social)</label><input class="input" id="tf-url" value="${esc(t.url||"")}" placeholder="https://"/>
+  <div class="row" style="gap:10px"><div class="grow"><label class="lbl">Max completions (0 = unlimited)</label><input class="input" id="tf-max" inputmode="numeric" value="${t.max_completions||0}"/></div>
+  <div class="grow"><label class="lbl">Expiry (optional)</label><input class="input" id="tf-exp" type="datetime-local" value="${t.expires_at?t.expires_at.slice(0,16):""}"/></div></div>
+  <div class="row" style="margin-top:14px"><button class="chip ${t.featured?"grn":""}" data-act="tf-flip" data-k="featured">FEATURED</button><button class="chip ${t.active?"grn":""}" data-act="tf-flip" data-k="active">ACTIVE</button></div>
+  <div class="mbtns"><button class="btn btn-ghost" data-act="close-modal">CANCEL</button><button class="btn btn-grn" data-act="a-task-save" data-id="${isEdit?t.id:""}">SAVE TASK</button></div>`);
+  S.tfFlags={featured:!!t.featured,active:t.active!==false}}
+async function taskSave(id){
+  const g=id2=>($("#"+id2)||{}).value||"";let exp=g("tf-exp");if(exp)exp=new Date(exp).toISOString();
+  const payload={title:g("tf-title"),description:g("tf-desc"),instructions:g("tf-inst"),type:g("tf-type"),
+    reward:g("tf-reward"),telegram_target:g("tf-target"),url:g("tf-url"),max_completions:parseInt(g("tf-max")||"0",10)||0,
+    expires_at:exp||"",featured:S.tfFlags.featured,active:S.tfFlags.active};
+  try{if(id)await api("/api/admin/tasks/"+id,{method:"POST",json:payload});else await api("/api/admin/tasks",{method:"POST",json:payload});
+    closeModal();toast("Task saved");navTo("a_tasks")}catch(e){toast(e.message,false)}}
+
+async function aSubs(){const st=S.subFilter||"pending";const r=await api("/api/admin/submissions?status="+st);
+  return `<div class="page">${aback("Submissions")}
+  <div class="filters">${["pending","approved","rejected","cancelled"].concat().slice(0,3).map(f=>`<button class="fbtn${st===f?" on":""}" data-act="a-sub-filter" data-f="${f}">${f}</button>`).join("")}</div>
+  ${r.submissions.length?`<div class="card" style="margin:12px 16px 0">${r.submissions.map(s=>`<button class="mrow" style="padding:13px 0" data-act="a-sub-view" data-id="${s.id}">
+    <span class="mic">${ic("camera")}</span><span class="grow"><h4>${esc(s.task_title)}</h4>
+    <p>@${esc(s.username||s.user_id)} · ${fmtT(s.created_at)} · +${bnb(s.reward_nano)} BNB</p></span>
+    <span class="chip ${s.status==="pending"?"amber":s.status==="approved"?"grn":"red"}">${s.status}</span></button>`).join("")}</div>`
+   :`<div class="card" style="margin:12px 16px 0">${empty("camera","Nothing here","No "+st+" submissions.")}</div>`}</div>`}
+async function subView(id){
+  try{const r=await api("/api/admin/submissions/"+id);const s=r.submission,u=r.user,t=r.task;
+    openModal(`<div class="mtitle">Submission #${s.id}</div>
+    <div class="msub">@${esc((u&&u.username)||s.user_id)} · ${esc(t?t.title:"task")} · +${t?bnb(t.reward_nano):"?"} BNB</div>
+    ${s.comment?`<div class="winfo" style="margin-bottom:10px">${ic("message-circle","sm")} ${esc(s.comment)}</div>`:""}
+    <div id="proof-box"><div class="sk" style="height:180px;border-radius:14px"></div></div>
+    ${s.status==="pending"?`<label class="lbl">Reject reason</label><input class="input" id="rej-why" placeholder="Only needed for rejection"/>
+    <div class="mbtns"><button class="btn btn-red" data-act="a-sub-reject" data-id="${s.id}">${ic("circle-x")} REJECT</button>
+    <button class="btn btn-grn" data-act="a-sub-approve" data-id="${s.id}">${ic("circle-check")} APPROVE & PAY</button></div>`
+    :`<div class="mbtns"><button class="btn btn-ghost" data-act="close-modal">CLOSE</button></div>`}`);
+    const blob=await fetchBlob("/api/admin/proof/"+id);const url=URL.createObjectURL(blob);
+    $("#proof-box").innerHTML=blob.type.startsWith("image/")?`<img class="proofview" src="${url}"/>`:`<button class="btn btn-ghost" data-act="open-blob" data-url="${url}">${ic("file-text")} OPEN PROOF FILE (${esc(blob.type||"file")})</button>`;icons()}
+  catch(e){toast(e.message,false)}}
+
+const WDST={pending:["amber","hourglass","PENDING"],processing:["amber","loader","PROCESSING"],paid:["grn","circle-check","PAID"],rejected:["red","circle-x","REJECTED"]};
+async function aWds(){const st=S.wdFilter||"pending";const r=await api("/api/admin/withdrawals?status="+st);
+  return `<div class="page">${aback("Withdrawals")}
+  <div class="pad" style="padding-bottom:0"><div class="winfo">${ic("info","sm")} Payouts are processed manually by admins after real payment. No automatic blockchain signing is configured.</div></div>
+  <div class="filters">${["pending","processing","paid","rejected"].map(f=>`<button class="fbtn${st===f?" on":""}" data-act="a-wd-filter" data-f="${f}">${f}</button>`).join("")}</div>
+  ${r.withdrawals.length?`<div class="card" style="margin:12px 16px 0">${r.withdrawals.map(w=>{const s=WDST[w.status];
+    return `<button class="mrow" style="padding:13px 0" data-act="a-wd-view" data-id="${w.id}">
+    <span class="mic">${ic("receipt")}</span><span class="grow"><h4>${bnb(w.amount_nano)} BNB → ${esc(w.wallet_masked)}</h4>
+    <p>@${esc(w.username||w.user_id)} · ${esc(w.receipt_id)} · ${fmtT(w.created_at)}</p></span>
+    <span class="chip ${s[0]}">${s[2]}</span></button>`}).join("")}</div>`
+   :`<div class="card" style="margin:12px 16px 0">${empty("receipt","Nothing here","No "+st+" withdrawals.")}</div>`}</div>`}
+async function wdView(id){
+  try{const r=await api(`/api/withdrawals/${id}/receipt`);const w=r.receipt;const all=(await api("/api/admin/withdrawals")).withdrawals.find(x=>x.id===id);
+    const rr=(k,v)=>`<div class="rrow"><span>${k}</span><b>${v}</b></div>`;
+    let act="";
+    if(w.status==="pending")act=`<div class="mbtns"><button class="btn btn-red" data-act="a-wd-reject" data-id="${id}">${ic("circle-x")} REJECT + REFUND</button><button class="btn btn-amber" data-act="a-wd-process" data-id="${id}">${ic("loader")} PROCESS</button><button class="btn btn-grn" data-act="a-wd-paidform" data-id="${id}">${ic("circle-check")} PAID</button></div>`;
+    else if(w.status==="processing")act=`<div class="mbtns"><button class="btn btn-red" data-act="a-wd-reject" data-id="${id}">${ic("circle-x")} REJECT + REFUND</button><button class="btn btn-grn" data-act="a-wd-paidform" data-id="${id}">${ic("circle-check")} MARK PAID</button></div>`;
+    else act=`<div class="mbtns"><button class="btn btn-ghost" data-act="close-modal">CLOSE</button></div>`;
+    openModal(`<div class="receipt"><div class="rhead"><div class="rlogo">${logoImg()}</div><h3>XIT BNB</h3><div class="rsub">PAYMENT RECEIPT</div></div>
+      ${rr("Receipt",`<span style="color:var(--grn)">${esc(w.receipt_id)}</span>`)}${rr("User",esc(w.username)+" · "+w.user_id)}
+      ${rr("Requested",fmtT(w.created_at))}${rr("Amount",w.amount_bnb+" BNB")}${rr("Fee",w.fee_bnb+" BNB")}
+      ${rr("Net to send",`<span style="color:var(--grn);font-size:16px">${w.net_bnb} BNB</span>`)}
+      ${rr("Wallet",`<code style="font-size:11px">${esc(w.wallet_full||w.wallet)}</code>`)}
+      ${w.tx_hash?rr("Tx ref",`<code style="font-size:11px">${esc(w.tx_hash)}</code>`):""}
+      ${rr("Status",w.status.toUpperCase())}
+      ${all&&all.proof?`<div style="margin-top:10px"><button class="btn btn-ghost sm" data-act="a-wd-proof" data-id="${all.proof.id}">${ic("paperclip","sm")} VIEW PAYMENT PROOF</button></div>`:""}</div>
+      <div id="wd-proof-box"></div>${act}`)
+  }catch(e){toast(e.message,false)}}
+function wdPaidForm(id){openModal(`<div class="mtitle">Mark as paid</div>
+  <div class="msub">Only use AFTER the real BNB payment was sent. XIT BNB never fakes transactions.</div>
+  <label class="lbl">Real tx reference (optional — leave empty for manual proof)</label><input class="input" id="wp-tx" placeholder="Blockchain tx hash if one exists"/>
+  <label class="lbl">Payment proof (PNG/JPG/WEBP/PDF, optional)</label>
+  <label class="filepick" for="wp-file">${ic("upload")} <span id="wp-name">Attach proof file</span></label>
+  <input type="file" id="wp-file" accept="image/png,image/jpeg,image/webp,application/pdf" class="hidden"/>
+  <div class="mbtns"><button class="btn btn-ghost" data-act="close-modal">CANCEL</button><button class="btn btn-grn" data-act="a-wd-paid" data-id="${id}">${ic("circle-check")} CONFIRM PAID</button></div>`);
+  $("#wp-file").addEventListener("change",e=>{const f=e.target.files[0];$("#wp-name").textContent=f?f.name:"Attach proof file"})}
+
+async function aRefs(){const r=await api("/api/admin/referrals");
+  return `<div class="page">${aback("Referrals")}
+  <div class="statgrid"><div class="stat"><div class="v">${r.totals.total}</div><div class="l">Total referrals</div></div>
+  <div class="stat"><div class="v pos">${r.totals.qualified}</div><div class="l">Qualified</div></div></div>
+  <div class="sec-title"><h3>Top referrers</h3></div>
+  <div class="card" style="margin:0 16px">${r.top.length?r.top.map(t=>`<div class="act"><div class="aic" style="background:var(--grn-soft);color:var(--grn)">${ic("users")}</div>
+    <div class="grow"><b style="font-size:13.5px">@${esc(t.username||t.referrer_id)}</b><div class="tiny mut">${t.total} invited · ${t.qualified} qualified</div></div>
+    <b class="pos">+${bnb(t.paid||0)}</b></div>`).join(""):empty("users","No referrals","—")}</div></div>`}
+
+async function aMember(){const r=await api("/api/admin/membership");
+  const stChip=s=>({monitoring:"amber",passed:"grn",left:"red"}[s]||"amber");
+  return `<div class="page">${aback("Membership monitoring")}
+  <div class="pad" style="padding-bottom:0"><div class="winfo ${r.enabled?"grn":"amber"}">${ic("shield-half","sm")} ${r.enabled?"Monitoring active":"Monitoring disabled"} — re-check ${r.delay_hours}h after reward. Leaving reverses the original reward only.</div></div>
+  <div class="sec-title"><h3>Active checks</h3></div>
+  <div class="card" style="margin:0 16px">${r.monitors.length?r.monitors.slice(0,30).map(m=>`<div class="act">
+    <div class="aic" style="background:var(--grn-soft);color:var(--grn)">${ic("send")}</div>
+    <div class="grow"><b style="font-size:13px">${esc(m.chat_ref)}</b><div class="tiny mut">@${esc(m.username||m.user_id)} · ${bnb(m.reward_nano)} BNB · due ${fmtT(m.monitor_after)}</div></div>
+    <span class="chip ${stChip(m.status)}">${m.status}</span></div>`).join(""):empty("shield-check","No monitors","—")}</div>
+  <div class="sec-title"><h3>Violations</h3></div>
+  <div class="card" style="margin:0 16px">${r.violations.length?r.violations.map(v=>`<div class="act">
+    <div class="aic" style="background:var(--red-soft);color:var(--red)">${ic("triangle-alert")}</div>
+    <div class="grow"><b style="font-size:13px">@${esc(v.username||v.user_id)} left after reward</b><div class="tiny mut">reversed ${bnb(v.reversed_nano)} BNB${v.outstanding_nano?` · outstanding ${bnb(v.outstanding_nano)}`:""}</div></div>
+    <span class="tiny mut">${fmtD(v.created_at)}</span></div>`).join(""):empty("badge-check","No violations","Nobody has violated membership rules.")}</div></div>`}
+
+async function aBonus(){const r=await api("/api/admin/bonus");
+  return `<div class="page">${aback("Daily bonus")}
+  <div class="pad"><button class="btn btn-grn" data-act="a-bonus-form">${ic("circle-plus")} CREATE CODE</button></div>
+  ${r.codes.length?`<div class="card" style="margin:12px 16px 0">${r.codes.map(c=>`<div class="act">
+    <div class="aic" style="background:var(--grn-soft);color:var(--grn)">${ic("gift")}</div>
+    <div class="grow"><b style="font-size:15px;letter-spacing:2px">${c.code}</b>
+    <div class="tiny mut">+${bnb(c.reward_nano)} BNB · ${c.current_winners}${c.max_winners?"/"+c.max_winners:""} winners${c.expires_at?" · ends "+fmtT(c.expires_at):""}</div></div>
+    <button class="tgl ${c.active?"on":""}" data-act="a-bonus-toggle" data-id="${c.id}"></button></div>`).join("")}</div>`
+  :`<div class="card" style="margin:12px 16px 0">${empty("gift","No codes yet","Create a 4-digit bonus code.")}</div>`}</div>`}
+function bonusFormSheet(){openModal(`<div class="mtitle">Create bonus code</div><div class="msub">Users claim with the 4-digit code. One claim per user.</div>
+  <label class="lbl">4-digit code</label><div class="row"><input class="input" id="bc-code" maxlength="4" inputmode="numeric" placeholder="0000" style="flex:1;letter-spacing:6px;text-align:center;font-weight:800"/><button class="btn btn-ghost sm" data-act="a-bonus-rand">RANDOM</button></div>
+  <label class="lbl">Reward (BNB)</label><input class="input" id="bc-reward" inputmode="decimal" placeholder="0.01"/>
+  <div class="row" style="gap:10px"><div class="grow"><label class="lbl">Max winners (0 = unlimited)</label><input class="input" id="bc-max" inputmode="numeric" value="0"/></div>
+  <div class="grow"><label class="lbl">Expiry (optional)</label><input class="input" id="bc-exp" type="datetime-local"/></div></div>
+  <div class="mbtns"><button class="btn btn-ghost" data-act="close-modal">CANCEL</button><button class="btn btn-grn" data-act="a-bonus-save">CREATE</button></div>`)}
+
+async function aAnn(){const r=await api("/api/admin/announcements");
+  return `<div class="page">${aback("Announcements")}
+  <div class="pad"><button class="btn btn-grn" data-act="a-ann-form">${ic("circle-plus")} NEW ANNOUNCEMENT</button></div>
+  <div style="padding:12px 16px 0">${r.announcements.length?r.announcements.map(a=>`<div class="card ann"><div class="row"><div class="grow"><h4>${ic("megaphone","sm")} ${esc(a.title)}</h4></div>
+    <button class="tgl ${a.active?"on":""}" data-act="a-ann-toggle" data-id="${a.id}"></button></div>
+    <p>${esc(a.message)}</p><div class="row" style="margin-top:10px"><span class="tiny mut grow">${fmtD(a.created_at)}</span>
+    <button class="btn btn-red sm" data-act="a-ann-del" data-id="${a.id}">${ic("trash-2","sm")}</button></div></div>`).join("")
+  :`<div class="card">${empty("megaphone","No announcements","—")}</div>`}</div></div>`}
+function annFormSheet(){openModal(`<div class="mtitle">New announcement</div>
+  <label class="lbl">Title</label><input class="input" id="an-title" maxlength="160"/>
+  <label class="lbl">Message</label><textarea class="input" id="an-msg" maxlength="1500"></textarea>
+  <div class="row" style="margin-top:12px"><span class="chip" id="an-notify-chip" data-act="tf-flip2">NOTIFY ALL USERS VIA BOT</span></div>
+  <div class="mbtns"><button class="btn btn-ghost" data-act="close-modal">CANCEL</button><button class="btn btn-grn" data-act="a-ann-save">PUBLISH</button></div>`);S.annNotify=false}
+
+async function aNotify(){return `<div class="page">${aback("Send notification")}
+  <div class="card" style="margin:14px 16px 0">
+  <label class="lbl">Target (@username, Telegram ID, or "all")</label><input class="input" id="nt-target" placeholder="all"/>
+  <label class="lbl">Title</label><input class="input" id="nt-title" maxlength="120"/>
+  <label class="lbl">Message</label><textarea class="input" id="nt-msg" maxlength="1500"></textarea>
+  <button class="btn btn-grn" style="margin-top:16px" data-act="a-notify-send">${ic("send")} SEND</button>
+  <div class="tiny mut" style="margin-top:10px">Delivered in-app instantly and via the Telegram bot shortly after.</div></div></div>`}
+
+async function aSupport(){const r=await api("/api/admin/support");
+  return `<div class="page">${aback("Support inbox")}
+  ${r.conversations.length?`<div class="card" style="margin:14px 16px 0">${r.conversations.map(c=>`<button class="mrow" style="padding:13px 0" data-act="a-sup-open" data-id="${c.id}">
+    <span class="mic">${ic("headphones")}</span><span class="grow"><h4>@${esc(c.username||c.user_id)} · ${esc(c.first_name||"")}</h4>
+    <p>${c.last_message?esc(String(c.last_message).slice(0,46))+(String(c.last_message).length>46?"…":""):(c.status+" · "+fmtT(c.updated_at))}</p></span>
+    ${c.admin_unread?`<span class="cbadge" style="position:static">${c.admin_unread}</span>`:""}<span class="chip ${c.status==="open"?"grn":""}">${c.status}</span></button>`).join("")}</div>`
+  :`<div class="card" style="margin:14px 16px 0">${empty("headphones","No conversations","Support messages will land here.")}</div>`}</div>`}
+async function aSupportChat(cid){
+  const r=await api("/api/admin/support/"+cid);S.supConv=r.conversation;S.supIdFor=cid;
+  return `<div class="page"><div class="backrow"><button class="iconbtn" data-act="nav" data-p="a_support">${ic("chevron-left")}</button><h2>@${esc(r.conversation.username||r.conversation.user_id)}</h2><span class="grow"></span>
+  <button class="btn ${r.conversation.status==="open"?"btn-red":"btn-grn"} sm" data-act="a-sup-status" data-id="${cid}" data-st="${r.conversation.status==="open"?"closed":"open"}">${r.conversation.status==="open"?"CLOSE":"REOPEN"}</button></div>
+  <div class="pad" style="padding-left:16px;padding-right:16px"><div class="winfo ${r.conversation.status==="open"?"grn":"amber"}">${ic("info","sm")} Conversation is ${r.conversation.status}. ${r.conversation.status==="closed"?"User cannot reply until reopened.":""}</div></div>
+  <div class="chat" id="chat">${r.messages.length?r.messages.map(m=>`<div class="bubble ${m.sender_role==="admin"?"me":"them"}">${esc(m.message)}<span class="t">${m.sender_role==="admin"?"Support · ":""}${fmtT(m.created_at)}</span></div>`).join(""):empty("message-circle","No messages","—")}</div>
+  <div class="composer"><input class="input" id="chat-in" maxlength="1500" placeholder="Reply as support…"/><button class="sendbtn" data-act="a-sup-send" data-id="${cid}">${ic("send")}</button></div></div>`}
+PAGES_AFTER.a_support_chat=()=>{scrollChat();S.timers.push(setInterval(async()=>{try{const r=await api("/api/admin/support/"+S.supIdFor);const c=$("#chat");if(c)c.innerHTML=r.messages.map(m=>`<div class="bubble ${m.sender_role==="admin"?"me":"them"}">${esc(m.message)}<span class="t">${m.sender_role==="admin"?"Support · ":""}${fmtT(m.created_at)}</span></div>`).join("")}catch(e){}},7000))};
+
+async function aBrand(){const r=await api("/api/admin/branding");
+  return `<div class="page">${aback("Branding")}
+  <div class="card" style="margin:14px 16px 0;text-align:center">
+    <div class="boot-gem" style="margin-bottom:14px">${r.has_logo?`<img src="/logo?v=${encodeURIComponent(r.logo_version||"")}"/>`:"U"}</div>
+    <b>XIT BNB logo</b><div class="small mut" style="margin:6px 0 14px">${r.has_logo?"Active — shown in app, receipts and the bot.":"Default monogram in use."}</div>
+    <label class="filepick" for="brand-file">${ic("upload")} <span id="brand-name">Upload PNG / JPG / WEBP (max 3 MB)</span></label>
+    <input type="file" id="brand-file" accept="image/png,image/jpeg,image/webp" class="hidden"/>
+    <div class="mbtns">${r.has_logo?`<button class="btn btn-red" data-act="a-brand-remove">${ic("trash-2")} REMOVE</button>`:""}<button class="btn btn-grn" data-act="a-brand-save">SAVE LOGO</button></div></div></div>`}
+PAGES_AFTER.a_brand=()=>{const f=$("#brand-file");f&&f.addEventListener("change",e=>{const x=e.target.files[0];$("#brand-name").textContent=x?x.name+" ("+Math.round(x.size/1024)+" KB)":"Upload PNG / JPG / WEBP"})}
+
+async function aSettings(){const r=await api("/api/admin/settings");const s=r.settings;
+  const tonField=(k,l)=>`<div class="grow"><label class="lbl">${l}</label><input class="input stv" data-k="${k}" inputmode="decimal" value="${bnb(s[k])}"/></div>`;
+  const numField=(k,l)=>`<div class="grow"><label class="lbl">${l}</label><input class="input stv" data-k="${k}" inputmode="numeric" value="${esc(s[k])}"/></div>`;
+  const tgField=(k,l)=>`<div class="grow"><label class="lbl">${l}</label><input class="input stv" data-k="${k}" value="${esc(s[k])}"/></div>`;
+  const tgl=(k,l)=>`<div class="rrow"><span>${l}</span><button class="tgl stg ${s[k]==="1"?"on":""}" data-k="${k}"></button></div>`;
+  const sel=(k,l,opts)=>`<label class="lbl">${l}</label><select class="input stv" data-k="${k}">${opts.map(o=>`<option ${s[k]===o?"selected":""}>${o}</option>`).join("")}</select>`;
+  return `<div class="page">${aback("Settings")}
+  <div class="card" style="margin:14px 16px 0"><b>Rewards</b>
+    <div class="row" style="gap:10px">${tonField("task_default_reward_nano","Default task reward (BNB)")}${tonField("referral_reward_nano","Referral reward (BNB)")}</div>
+    <div class="row" style="gap:10px">${numField("referral_min_tasks","Tasks to qualify referral")}</div></div>
+  <div class="card" style="margin-top:12px"><b>Withdrawals</b>
+    ${tgl("withdrawal_enabled","Withdrawal system enabled")}
+    <div class="row" style="gap:10px">${tonField("min_withdrawal_nano","Minimum withdrawal (BNB)")}${tonField("withdrawal_fee_nano","Fee (BNB)")}</div>
+    <div class="row" style="gap:10px">${numField("min_approved_tasks","Min approved tasks")}</div>
+    <div class="row" style="gap:10px"><div class="grow"><label class="lbl">Window start</label><input class="input stv" data-k="withdrawal_start" value="${esc(s.withdrawal_start)}"/></div>
+    <div class="grow"><label class="lbl">Window end</label><input class="input stv" data-k="withdrawal_end" value="${esc(s.withdrawal_end)}"/></div></div>
+    ${sel("withdrawal_timezone","Timezone",r.timezones)}</div>
+  <div class="card" style="margin-top:12px"><b>Membership monitoring</b>
+    ${tgl("membership_monitor_enabled","Monitor rewarded membership tasks")}
+    ${sel("membership_monitor_delay_hours","Re-check delay (hours)",["1","2","3","6","12","24"])}</div>
+  <div class="card" style="margin-top:12px"><b>Platform</b>
+    ${tgl("force_join_enabled","Force-join required")}${tgl("streak_enabled","Daily streaks")}
+    ${tgField("force_join_channel","Force-join channel")}${tgField("app_name","App name")}</div>
+  <div class="pad"><div class="winfo" style="margin:0 0 12px">${ic("info","sm")} ${esc(r.auto_payout.reason)}</div>
+  <button class="btn btn-grn" data-act="a-settings-save">${ic("check")} SAVE SETTINGS</button></div></div>`}
+function settingsSave(){
+  $$(".stg").forEach(b=>{S._st=S._st||{};S._st[b.dataset.k]=b.classList.contains("on")?"1":"0"});
+  const payload={...(S._st||{})};
+  $$(".stv").forEach(i=>{let v=i.value.trim();if(/_nano$/.test(i.dataset.k)&&v&&!v.includes("."))v=v+".0";payload[i.dataset.k]=v});
+  return api("/api/admin/settings",{method:"POST",json:payload}).then(r=>{toast("Settings saved ("+r.changed.length+" changed)");S._st={}})
+    .catch(e=>toast(e.message,false))}
+
+async function aAudit(){const r=await api("/api/admin/audit");
+  return `<div class="page">${aback("Audit log")}
+  <div class="card" style="margin:14px 16px 0">${r.logs.length?r.logs.map(l=>`<div class="act">
+    <div class="aic" style="background:var(--panel2);color:var(--mut)">${ic("scroll-text")}</div>
+    <div class="grow"><b style="font-size:12.5px">${esc(l.action)}</b><div class="tiny mut">${esc(l.target||"")} ${l.details?"· "+esc(l.details):""}</div></div>
+    <div style="text-align:right"><div class="tiny mut">@${esc(l.admin_username||l.admin_id)}</div><div class="tiny mut">${fmtT(l.created_at)}</div></div></div>`).join("")
+  :empty("scroll-text","No audit entries","—")}</div></div>`}
+
+PAGES_AFTER.wallet=()=>{const w=S.walletData;if(!w||!w.window)return;let s=w.window.seconds_until_change||0;
+  const fmt=x=>{x=Math.max(0,x);const h=Math.floor(x/3600),m=Math.floor(x%3600/60),ss=x%60;return(h?h+"h ":"")+String(m).padStart(2,"0")+"m "+String(ss).padStart(2,"0")+"s"};
+  const set=()=>{const e=$("#wd-count");if(e)e.textContent="next change in "+fmt(s)};set();
+  S.timers.push(setInterval(()=>{s=Math.max(0,s-1);set()},1000))};
+
+/* ---------- admin actions ---------- */
+Object.assign(ACT,{
+ "a-user-search":()=>{S.aq=$("#a-user-q").value.trim();$("#a-users-list").innerHTML=skel(2,70);
+   aUsersList(S.aq).then(h=>{$("#a-users-list").innerHTML=h;icons()})},
+ "a-user":d=>navTo("a_user",+d.id),
+ "a-status":async d=>{try{await api(`/api/admin/users/${d.id}/status`,{method:"POST",json:{action:d.a}});toast("Status updated");navTo("a_user",+d.id)}catch(e){toast(e.message,false)}},
+ "a-adjust":d=>adjustSheet(+d.id,d.dir),
+ "a-adjust-go":async(d,el)=>{el.disabled=true;try{await api(`/api/admin/users/${d.id}/adjust`,{method:"POST",json:{amount:$("#adj-amt").value,direction:d.dir,reason:$("#adj-why").value}});closeModal();toast("Balance updated");navTo("a_user",+d.id)}catch(e){toast(e.message,false);el.disabled=false}},
+ "a-task-form":d=>{const t=d.id?S.atasks.find(x=>x.id===+d.id):null;if(d.id&&!S.defReward)S.defReward="0.03";taskFormSheet(t)},
+ "tf-flip":(d,el)=>{S.tfFlags[d.k]=!S.tfFlags[d.k];el.classList.toggle("grn",S.tfFlags[d.k])},
+ "tf-flip2":(d,el)=>{S.annNotify=!S.annNotify;el.classList.toggle("grn",S.annNotify)},
+ "a-task-save":d=>taskSave(d.id||null),
+ "a-task-toggle":async d=>{try{await api(`/api/admin/tasks/${d.id}/toggle`,{method:"POST",json:{}});navTo("a_tasks")}catch(e){toast(e.message,false)}},
+ "a-task-del":d=>openModal(`<div class="mtitle">Delete task?</div><div class="msub">This cannot be undone. Tasks with completions cannot be deleted — deactivate them instead.</div>
+   <div class="mbtns"><button class="btn btn-ghost" data-act="close-modal">CANCEL</button><button class="btn btn-red" data-act="a-task-delgo" data-id="${d.id}">DELETE</button></div>`),
+ "a-task-delgo":async d=>{try{await api(`/api/admin/tasks/${d.id}/delete`,{method:"POST",json:{}});closeModal();toast("Task deleted");navTo("a_tasks")}catch(e){toast(e.message,false)}},
+ "a-sub-filter":d=>{S.subFilter=d.f;navTo("a_subs")},
+ "a-sub-view":d=>subView(+d.id),
+ "open-blob":d=>window.open(d.url,"_blank"),
+ "a-sub-approve":async(d,el)=>{el.disabled=true;try{await api(`/api/admin/submissions/${d.id}/approve`,{method:"POST",json:{}});closeModal();toast("Approved — reward credited");navTo("a_subs")}catch(e){toast(e.message,false);el.disabled=false}},
+ "a-sub-reject":async(d,el)=>{el.disabled=true;try{await api(`/api/admin/submissions/${d.id}/reject`,{method:"POST",json:{reason:($("#rej-why")||{}).value||""}});closeModal();toast("Rejected");navTo("a_subs")}catch(e){toast(e.message,false);el.disabled=false}},
+ "a-wd-filter":d=>{S.wdFilter=d.f;navTo("a_wds")},
+ "a-wd-view":d=>wdView(+d.id),
+ "a-wd-process":async(d,el)=>{el.disabled=true;try{await api(`/api/admin/withdrawals/${d.id}/process`,{method:"POST",json:{}});closeModal();toast("Marked processing");navTo("a_wds")}catch(e){toast(e.message,false);el.disabled=false}},
+ "a-wd-reject":d=>openModal(`<div class="mtitle">Reject withdrawal</div><div class="msub">Reserved funds return to the user automatically.</div>
+   <label class="lbl">Reason (required)</label><input class="input" id="wd-rej-why" maxlength="300"/>
+   <div class="mbtns"><button class="btn btn-ghost" data-act="close-modal">CANCEL</button><button class="btn btn-red" data-act="a-wd-rejectgo" data-id="${d.id}">REJECT + REFUND</button></div>`),
+ "a-wd-rejectgo":async(d,el)=>{el.disabled=true;try{await api(`/api/admin/withdrawals/${d.id}/reject`,{method:"POST",json:{reason:$("#wd-rej-why").value}});closeModal();toast("Rejected & refunded");navTo("a_wds")}catch(e){toast(e.message,false);el.disabled=false}},
+ "a-wd-paidform":d=>wdPaidForm(+d.id),
+ "a-wd-paid":async(d,el)=>{el.disabled=true;const fd=new FormData();fd.append("tx_hash",($("#wp-tx")||{}).value||"");
+   const f=$("#wp-file")&&$("#wp-file").files[0];if(f)fd.append("proof",f);
+   try{await api(`/api/admin/withdrawals/${d.id}/mark-paid`,{method:"POST",body:fd});closeModal();toast("Marked paid — receipt posted");navTo("a_wds")}catch(e){toast(e.message,false);el.disabled=false}},
+ "a-wd-proof":async(d,el)=>{try{const b=await fetchBlob("/api/admin/wproof/"+d.id);const url=URL.createObjectURL(b);
+   $("#wd-proof-box").innerHTML=b.type.startsWith("image/")?`<img class="proofview" src="${url}"/>`:`<button class="btn btn-ghost sm" data-act="open-blob" data-url="${url}">OPEN PROOF (${esc(b.type)})</button>`;icons()}catch(e){toast(e.message,false)}},
+ "a-bonus-form":()=>bonusFormSheet(),
+ "a-bonus-rand":()=>{$("#bc-code").value=String(Math.floor(1000+Math.random()*9000))},
+ "a-bonus-save":async(d,el)=>{el.disabled=true;let exp=$("#bc-exp").value;if(exp)exp=new Date(exp).toISOString();
+   try{await api("/api/admin/bonus",{method:"POST",json:{code:$("#bc-code").value,reward:$("#bc-reward").value,max_winners:parseInt($("#bc-max").value||"0",10),expires_at:exp}});closeModal();toast("Code created");navTo("a_bonus")}catch(e){toast(e.message,false);el.disabled=false}},
+ "a-bonus-toggle":async d=>{try{await api(`/api/admin/bonus/${d.id}/toggle`,{method:"POST",json:{}});navTo("a_bonus")}catch(e){toast(e.message,false)}},
+ "a-ann-form":()=>annFormSheet(),
+ "a-ann-save":async(d,el)=>{el.disabled=true;try{const r=await api("/api/admin/announcements",{method:"POST",json:{title:$("#an-title").value,message:$("#an-msg").value,notify:S.annNotify}});closeModal();toast("Published"+(r.broadcasted?" — sent to "+r.broadcasted+" users":""));navTo("a_ann")}catch(e){toast(e.message,false);el.disabled=false}},
+ "a-ann-toggle":async d=>{try{await api(`/api/admin/announcements/${d.id}/toggle`,{method:"POST",json:{}});navTo("a_ann")}catch(e){toast(e.message,false)}},
+ "a-ann-del":async d=>{try{await api(`/api/admin/announcements/${d.id}/delete`,{method:"POST",json:{}});navTo("a_ann")}catch(e){toast(e.message,false)}},
+ "a-notify-send":async(d,el)=>{el.disabled=true;try{const r=await api("/api/admin/notify",{method:"POST",json:{target:$("#nt-target").value,title:$("#nt-title").value,message:$("#nt-msg").value}});toast(r.broadcast?"Broadcast to "+r.count+" users":"Sent to user")}catch(e){toast(e.message,false)}el.disabled=false},
+ "a-sup-open":d=>navTo("a_support_chat",+d.id),
+ "a-sup-send":async d=>{const inp=$("#chat-in");const v=(inp.value||"").trim();if(!v)return;inp.value="";
+   try{await api(`/api/admin/support/${d.id}/messages`,{method:"POST",json:{message:v}});navTo("a_support_chat",+d.id)}catch(e){toast(e.message,false)}},
+ "a-sup-status":async d=>{try{await api(`/api/admin/support/${d.id}/status`,{method:"POST",json:{status:d.st}});toast("Conversation "+d.st);navTo("a_support_chat",+d.id)}catch(e){toast(e.message,false)}},
+ "a-brand-save":async(d,el)=>{const f=$("#brand-file")&&$("#brand-file").files[0];if(!f){toast("Choose a logo file first",false);return}
+   if(f.size>3*1024*1024){toast("Max 3 MB",false);return}el.disabled=true;const fd=new FormData();fd.append("logo",f);
+   try{await api("/api/admin/branding",{method:"POST",body:fd});toast("Logo updated — app will refresh");setTimeout(()=>location.reload(),700)}catch(e){toast(e.message,false);el.disabled=false}},
+ "a-brand-remove":async()=>{try{await api("/api/admin/branding",{method:"DELETE"});toast("Logo removed");setTimeout(()=>location.reload(),700)}catch(e){toast(e.message,false)}},
+ "a-settings-save":()=>settingsSave(),
+});
+
+/* ---------- TASK DETAIL / WITHDRAW PAGES ---------- */
+async function pTaskD(id){
+  let t=(S.tasks||[]).find(x=>x.id===+id);
+  if(!t){try{const r=await api("/api/tasks");S.tasks=r.tasks;t=r.tasks.find(x=>x.id===+id)}catch(e){}}
+  if(!t)return `<div class="page"><div class="backrow"><button class="iconbtn" data-act="nav" data-p="tasks">${ic("chevron-left")}</button><h2>Task</h2></div>
+    <div class="card" style="margin:14px 16px 0">${empty("list-checks","Task not found","It may have expired or been removed.")}</div></div>`;
+  const m=TMETA[t.type]||TMETA.custom_proof;const sub=t.submission;let cta="";
+  if(t.completed)cta=`<button class="btn btn-ghost" disabled>${ic("badge-check")} COMPLETED — REWARD PAID</button>`;
+  else if(t.full)cta=`<button class="btn btn-ghost" disabled>${ic("circle-x")} SLOTS FULL</button>`;
+  else if(sub&&sub.status==="pending")cta=`<button class="btn btn-amber" disabled>${ic("hourglass")} PROOF IN REVIEW</button>`;
+  else if(sub&&sub.status==="rejected")cta=`<button class="btn btn-grn" data-act="proof-sheet" data-id="${t.id}">${ic("upload")} RE-SUBMIT PROOF</button>`;
+  else if(t.verification_method==="telegram")cta=S.started[t.id]
+    ?`<button class="btn btn-ghost" data-act="task-open" data-id="${t.id}">${ic("external-link")} OPEN AGAIN</button><button class="btn btn-grn" data-act="task-verify" data-id="${t.id}">${ic("shield-check")} VERIFY</button>`
+    :`<button class="btn btn-grn" data-act="task-start" data-id="${t.id}">${ic("play")} START TASK</button>`;
+  else cta=(t.url?`<button class="btn btn-ghost" data-act="task-open" data-id="${t.id}">${ic("external-link")} OPEN TASK</button>`:"")+`<button class="btn btn-grn" data-act="proof-sheet" data-id="${t.id}">${ic("camera")} SUBMIT PROOF</button>`;
+  const rr=(k,v)=>`<div class="rrow"><span>${k}</span><b>${v}</b></div>`;
+  return `<div class="page"><div class="backrow"><button class="iconbtn" data-act="nav" data-p="tasks">${ic("chevron-left")}</button><h2>Task details</h2></div>
+  <div class="hero"><div class="row"><div class="task tic${m.tg?" tg":""}" style="margin:0;width:52px;height:52px;border-radius:17px;display:flex;align-items:center;justify-content:center">${ic(m.i,"lg")}</div>
+    <div class="grow"><b style="font-size:17px">${esc(t.title)}</b><div class="small mut">${m.l}</div></div></div>
+    <div style="margin-top:14px;font-size:32px;font-weight:900;color:var(--grn)">+${bnb(t.reward_nano)} <span style="font-size:15px">BNB</span></div></div>
+  ${t.description?`<div class="card" style="margin:14px 16px 0"><b>About this task</b><div class="small mut" style="margin-top:6px;white-space:pre-wrap">${esc(t.description)}</div></div>`:""}
+  ${t.instructions?`<div class="card" style="margin:12px 16px 0"><b>Instructions</b><div class="small mut" style="margin-top:6px;white-space:pre-wrap">${esc(t.instructions)}</div></div>`:""}
+  <div class="card" style="margin:12px 16px 0">
+    ${rr("Type",m.l)}
+    ${t.telegram_target?rr("Target",`<code style="font-size:12px">${esc(t.telegram_target)}</code>`):""}
+    ${t.url?rr("Link",`<span style="color:var(--grn);word-break:break-all;font-size:12px">${esc(t.url)}</span>`):""}
+    ${rr("Verification",t.verification_method==="telegram"?"Automatic · Telegram API":"Manual proof review")}
+    ${t.max_completions?rr("Completion limit",`${t.current_completions} of ${t.max_completions}`):rr("Completion limit","Unlimited")}
+    ${t.max_completions?rr("Slots remaining",String(Math.max(0,t.max_completions-t.current_completions))):""}
+    ${t.expires_at?rr("Expires",fmtT(t.expires_at)):""}
+    ${rr("Proof",t.proof_required?"Screenshot required":"Not required")}
+  </div>
+  ${sub&&sub.status==="rejected"&&sub.reason?`<div class="card" style="margin:12px 16px 0"><div class="winfo red" style="margin:0">${ic("circle-alert","sm")} Rejected: ${esc(sub.reason)}</div></div>`:""}
+  <div class="pad"><div class="tactions" style="margin-top:0">${cta}</div></div></div>`}
+
+const parseBnbStr=s=>{s=String(s||"").trim();if(!/^\d+(\.\d{1,18})?$/.test(s))return null;const w=s.split(".");
+  return BigInt(w[0])*NANO+BigInt((((w[1]||"")+"000000000000000000").slice(0,18))||0)};
+function fmtClock(hhmm){const p=(hhmm||"17:00").split(":");const a=+p[0],b=+(p[1]||0);const h12=((a+11)%12)+1;
+  return `${h12}:${String(b).padStart(2,"0")} ${a<12?"AM":"PM"}`}
+
+async function pWithdraw(){
+  const w=await api("/api/wallet");S.walletData=w;const win=w.window;
+  const bal=BigInt(w.balance_nano),fee=BigInt(w.withdrawal_fee_nano),min=BigInt(w.min_withdrawal_nano);
+  const reqs=[{ok:w.approved_tasks>=w.min_approved_tasks,label:`${w.approved_tasks}/${w.min_approved_tasks} approved tasks`},
+    {ok:bal>=min,label:`Min ${bnb(min)} BNB balance`},{ok:!!w.wallet_address,label:"Wallet connected"}];
+  const canBase=reqs.every(r=>r.ok)&&win.enabled&&!w.active_withdrawal;
+  return `<div class="page"><div class="backrow"><button class="iconbtn" data-act="nav" data-p="wallet">${ic("chevron-left")}</button><h2>Withdraw BNB</h2></div>
+  <div class="wbal"><div class="tiny mut" style="letter-spacing:1.5px;font-weight:800">AVAILABLE BALANCE</div>
+    <div class="v">${bnb(bal,4)}<span>BNB</span></div>
+    <div class="tiny mut" style="margin-top:8px">Withdrawn so far: ${bnb(w.total_withdrawn_nano)} BNB</div></div>
+  <div class="card" style="margin:14px 16px 0">
+    ${win.enabled?(win.open
+      ?`<div class="winfo grn" style="margin-top:0">${ic("circle-check","sm")} Withdrawals are OPEN now — closes ${esc(win.end)} (${esc(win.timezone)})</div>`
+      :`<div class="winfo amber" style="margin-top:0">${ic("clock","sm")} Withdrawals open from ${fmtClock(win.start)} to ${fmtClock(win.end)} (${esc(win.timezone)}). <b id="wd-count"></b></div>`)
+      :`<div class="winfo red" style="margin-top:0">${ic("circle-x","sm")} Withdrawals are temporarily disabled by the administrator.</div>`}
+    <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">${reqs.map(r=>chk(r.ok,r.label)).join("")}</div>
+    ${w.active_withdrawal?`<div class="winfo amber" style="margin-top:12px">${ic("hourglass","sm")} Active withdrawal ${esc(w.active_withdrawal.receipt_id)} — ${esc(w.active_withdrawal.status)}. Funds are reserved.</div>`:""}
+  </div>
+  <div class="card" style="margin:12px 16px 0"><b>Payout wallet</b>
+    ${w.wallet_address?`<div class="addr"><code>${esc(w.wallet_address)}</code><button class="iconbtn" data-act="copy" data-txt="${esc(w.wallet_address)}">${ic("copy","sm")}</button></div>`
+      :`<div class="winfo amber" style="margin-top:10px">${ic("wallet","sm")} Connect your BNB wallet on the Wallet page first.</div>
+      <button class="btn btn-ghost" style="margin-top:12px" data-act="nav" data-p="wallet">${ic("link")} CONNECT WALLET</button>`}
+  </div>
+  <div class="card" style="margin:12px 16px 0">
+    <label class="lbl" style="margin-top:0">Amount — minimum ${bnb(min)} BNB</label>
+    <div class="row"><input class="input" id="wd-amt" inputmode="decimal" placeholder="0.0" style="flex:1" ${canBase?"":"disabled"}/>
+      <button class="btn btn-ghost sm" data-act="wd-max" ${canBase?"":"disabled"}>MAX</button></div>
+    <div class="rrow" style="margin-top:8px"><span>Network/platform fee</span><b>${bnb(fee)} BNB</b></div>
+    <div class="rrow"><span>You receive</span><b id="wd-net" style="color:var(--grn)">—</b></div>
+    <button class="btn btn-grn" style="margin-top:12px" data-act="wd-create" ${canBase?"":"disabled"}>${ic("arrow-down-to-line")} CONFIRM WITHDRAWAL</button>
+    <div class="tiny mut" style="margin-top:10px;text-align:center">The server re-validates balance, limits, tasks, schedule and duplicates. Funds are reserved instantly while pending.</div>
+  </div></div>`}
+PAGES_AFTER.withdraw=()=>{if(typeof PAGES_AFTER.wallet==="function")PAGES_AFTER.wallet();
+  const w=S.walletData;if(!w)return;const fee=BigInt(w.withdrawal_fee_nano);const inp=$("#wd-amt");
+  const calc=()=>{const el=$("#wd-net");if(!el)return;const n=parseBnbStr(inp&&inp.value);
+    if(n===null||n<=0n){el.textContent="—";return}const net=n-fee;el.textContent=(net>0n?bnb(net):"0")+" BNB"};
+  inp&&inp.addEventListener("input",calc);calc()};
+const NOTIF_NAV={reward:"wallet",task_rejected:"tasks",referral:"refs",withdrawal:"wallet",violation:"wallet",balance:"wallet",bonus:"home",announcement:"announce",support:"support",account:"more",admin:"notif"};
+Object.assign(ACT,{
+ "taskd-open":d=>navTo("taskd",+d.id),
+ "receipt-proof":async d=>{try{const b=await fetchBlob("/api/admin/wproof/"+d.id);const url=URL.createObjectURL(b);
+   openModal(`<div class="mtitle">Payment proof</div>${b.type.startsWith("image/")?`<img class="proofview" src="${url}"/>`
+     :`<button class="btn btn-ghost" data-act="open-blob" data-url="${url}">${ic("file-text")} OPEN PROOF FILE (${esc(b.type||"file")})</button>`}
+     <div class="mbtns"><button class="btn btn-grn" data-act="close-modal">CLOSE</button></div>`)}catch(e){toast(e.message,false)}},
+});
+
+/* ---------- registry / listeners / boot ---------- */
+const PAGES={home:pHome,tasks:pTasks,wallet:pWallet,refs:pRefs,more:pMore,notif:pNotif,support:pSupport,announce:pAnnounce,taskd:pTaskD,withdraw:pWithdraw,
+ admin:pAdmin,a_overview:aOverview,a_users:aUsers,a_user:aUser,a_tasks:aTasks,a_subs:aSubs,a_wds:aWds,a_refs:aRefs,
+ a_member:aMember,a_bonus:aBonus,a_ann:aAnn,a_notify:aNotify,a_support:aSupport,a_support_chat:aSupportChat,
+ a_brand:aBrand,a_settings:aSettings,a_audit:aAudit};
+document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el)return;const fn=ACT[el.dataset.act];
+  if(!fn)return;e.preventDefault();Promise.resolve(fn(el.dataset,el)).catch(err=>toast((err&&err.message)||"Failed",false))});
+document.addEventListener("click",e=>{const t=e.target.closest(".tgl.stg");if(t)t.classList.toggle("on")});
+window.addEventListener("unhandledrejection",e=>{e.preventDefault();const r=e&&e.reason;if(r&&r.code==="unauthorized")return;toast((r&&r.message)||"Unexpected error — please retry",false)});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="chat-in"){e.preventDefault();
+  const admin=S.page==="a_support_chat";if(admin){const b=document.querySelector('[data-act="a-sup-send"]');b&&b.click()}else sendChat()}});
+window.addEventListener("DOMContentLoaded",()=>{boot().catch(()=>showGate("session"))});
+})();
+/*__APP_JS_2__*/
+</script>
+</body>
+</html>
