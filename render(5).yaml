@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: xit-bnb
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python bot.py
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: BOT_USERNAME
+        sync: false
+      - key: WEBAPP_URL
+        sync: false
+      - key: ADMIN_IDS
+        value: "7260609132,8243824380"
+      - key: OWNER_CHAT_ID
+        value: "7260609132"
+      - key: PAYOUT_CHANNEL
+        value: "@NexPlug01"
+      - key: DB_PATH
+        value: "/tmp/xit_bnb.db"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: PORT
+        value: "10000"
