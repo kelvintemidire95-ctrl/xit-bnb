@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: xit-bnb
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python bot.py
+    healthCheckPath: /
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_IDS
+        value: "7260609132,8243824380"
+      - key: DB_PATH
+        value: "/tmp/xit_bnb.db"
+      - key: PYTHON_VERSION
+        value: "3.11.9"
