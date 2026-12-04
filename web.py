@@ -38,7 +38,7 @@ AUTH_MAX_AGE = int(os.environ.get("AUTH_MAX_AGE", str(60 * 60 * 48)))
 _admin_env = os.environ.get("ADMIN_IDS", "8243824380")
 ADMIN_IDS = {int(x) for x in re.split(r"[,\s]+", _admin_env.strip()) if x}
 OWNER_CHAT_ID = int(os.environ.get("OWNER_CHAT_ID", "8243824380"))
-PAYOUT_CHANNEL = os.environ.get("PAYOUT_CHANNEL", "@TGCRYPTOUPDATEZ").strip()
+PAYOUT_CHANNEL = os.environ.get("PAYOUT_CHANNEL", "@NexPlug01").strip()
 
 SETTINGS = {}
 NANO = db.NANO
@@ -48,9 +48,7 @@ MAX_LOGO_BYTES = 3 * 1024 * 1024
 PROOF_MIMES = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "application/pdf": ".pdf"}
 LOGO_MIMES = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}
 
-TIMEZONES = {"Africa/Lagos", "UTC", "Africa/Accra", "Africa/Nairobi", "Europe/London", "Asia/Dubai", "America/New_York"}
-
-# 1x1 emerald PNG (default manifest icon when no custom logo is set)
+TIMEZONES = {"Africa/Lagos", "UTC", "Africa/Accra", "Africa/Nairobi", "Europe/London", "Asia/Dubai", "@NexPlug01 emerald PNG (default manifest icon when no custom logo is set)
 DEFAULT_ICON_PNG = bytes.fromhex(
     "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c489"
     "0000000d4944415478da63fccfe8ff7f000505fb02a7e6d1290000000049454e44ae426082")
@@ -140,7 +138,8 @@ def check_membership(user_id, chat_ref, fresh=False):
 def force_join_channels():
     """All mandatory channels (ALL must be joined)."""
     raw = SETTINGS.get("force_join_channels",
-                       "@TGCRYPTOUPDATEZ,@CROWNOFFICIALS1,@TGCRYPTOUPDATEZZ")
+                       "@MoneyPlugNg,@onlineearn2e,@SantaUSD,@ekesonverifiedupdate,@TGCRYPTOUPDATEZ"
+  )")
     out, seen = [], set()
     for part in re.split(r"[,\s]+", raw or ""):
         part = part.strip().replace("https://t.me/", "").replace("http://t.me/", "")
