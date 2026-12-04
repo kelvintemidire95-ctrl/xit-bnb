@@ -31,7 +31,7 @@ BOT_USERNAME = os.environ.get("BOT_USERNAME", "")
 WEBAPP_URL = os.environ.get("WEBAPP_URL", "").strip()
 HOST = os.environ.get("HOST", "0.0.0.0")
 PORT = int(os.environ.get("PORT", "10188"))
-START_IMAGE_URL = "https://iili.io/on8LxnV.jpg"
+START_IMAGE_URL = "https://iili.io/oo7Y7Hl.jpg"
 
 if not BOT_TOKEN:
     raise SystemExit("BOT_TOKEN is not configured. Set it in the environment or a .env file.")
